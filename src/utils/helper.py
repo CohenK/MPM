@@ -27,8 +27,8 @@ def entry_QOF(input, executed_function, message):
     input.bind("<Return>", entry_enter)
     
 def generate_password(lower, upper, numbers, special):
-    lower_chars = string.ascii_uppercase
-    upper_chars = string.ascii_lowercase
+    lower_chars = string.ascii_lowercase
+    upper_chars = string.ascii_uppercase
     number_chars = string.digits
     special_chars = string.punctuation
     password_chars = []
