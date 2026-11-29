@@ -37,11 +37,14 @@ class Logic():
             filepath = helper.resource_path(str("../profiles/" + user + ".enc"))
             
             if not exists(filepath):
-                message = "This user does not exists."
+                message = "This user does not exist."
                 Error_Window(message)
                 return
 
             user_profile = helper.read_decrypt_file(filepath, password)
+            # stay on the login screen when the password is wrong or the file could not be read
+            if not user_profile:
+                return
             self.main_login_frame.destroy()
             self.call_display(user_profile)
 
