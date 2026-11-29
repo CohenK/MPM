@@ -200,10 +200,9 @@ class Logic:
                 Error_Window("No such record exists.")
 
     def copy_account_password(self):
-        record = self.tree.item(self.tree.focus())
         if len(self.tree.selection()) == 0:
             return
-        password = record['values'][3]
+        password = self.tree.set(self.tree.focus(), 'Password')
         pyperclip.copy(password)
     
     def user_logout(self):

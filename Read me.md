@@ -59,7 +59,8 @@ MPM (MyPasswordManager) is a password manager with a built in password generator
 
 - Clipboard functionality
 
-  - If you wuold like to copy the password for a specific site to your clipboard, simply hover over the row that contains the password and right click or mouse button two. This will have the password for that site copied into your clipboard.
+  - If you would like to copy the password for a specific site to your clipboard, simply hover over the row that contains the password and right click or mouse button two. This will have the password for that site copied into your clipboard.
+  - To copy the username of a record instead, double click its row.
 
 - Records
 

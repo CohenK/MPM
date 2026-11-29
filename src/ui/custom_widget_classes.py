@@ -24,19 +24,29 @@ class Custom_Treeview(ttk.Treeview):
         super().__init__(parent, **kw)
         self.bind("<Button-2>", self.on_right_click)
         self.bind("<Button-3>", self.on_right_click)
-    
-    def on_right_click(self, event):
+        self.bind("<Double-Button-1>", self.on_double_click)
+
+    def copy_cell(self, event, column, name):
         region_clicked = self.identify_region(event.x, event.y)
         if region_clicked != 'cell':
             return
         row = self.identify_row(event.y)
         self.selection_set(row)
-        selected_values = self.item(row)
-        password = selected_values.get("values")[3]
-        pyperclip.copy(password)
-        popup = Popup(self, notification="copied "+password)
+        # .set() returns the cell as a string, .item()['values'] would turn values like "007" into the int 7
+        value = self.set(row, column)
+        if not value:
+            Popup(self, notification="this record has no " + name)
+            return
+        pyperclip.copy(value)
+        popup = Popup(self, notification="copied "+value)
         popup.geometry("500x100")
         popup.update_idletasks()
+
+    def on_right_click(self, event):
+        self.copy_cell(event, "Password", "password")
+
+    def on_double_click(self, event):
+        self.copy_cell(event, "User", "username")
 
 class Popup(tk.Toplevel):
     def __init__(self,parent:tk.Tk,notification, **kw):
