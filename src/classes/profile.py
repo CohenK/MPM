@@ -69,3 +69,11 @@ class Profile:
     def search(self, term):
         '''Returns the records whose username or email matches the given term exactly.'''
         return [record for record in self.get_records() if term in (record['username'], record['email'])]
+
+    def to_dict(self):
+        # the master password is never written to the file, a successful decryption already proves it is correct
+        return {'user': self.user, 'records': self.get_records()}
+
+    @classmethod
+    def from_dict(cls, data, password):
+        return cls(data['user'], password, data.get('records', []))

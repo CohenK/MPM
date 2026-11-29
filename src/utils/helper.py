@@ -2,14 +2,9 @@ from tkinter import *
 import sys
 from os import path, getcwd
 import string
-import pickle
-from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-from cryptography.hazmat.primitives.hashes import SHA256
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
-from cryptography.hazmat.primitives import padding
-import os
 import secrets
 import pyperclip
+from src.utils import storage
 from src.ui.custom_widget_classes import Error_Window
 
 def entry_QOF(input, executed_function, message):
@@ -119,21 +114,6 @@ def unfocus_entry(window, entry):
     
     window.bind("<Button-1>", clickOutside)
 
-# key = '4YWpaEueGQrKpchPX3tAkT9llZHaF38l1nk1UwU-_Ew='
-# fernetObject = Fernet(key)
-# def encrypt(filepath):
-#     with open(filepath, 'rb') as originalFile:
-#         original = originalFile.read()
-#     encryptedFile = fernetObject.encrypt(original)
-#     with open(filepath, 'wb') as eFile:
-#         eFile.write(encryptedFile)
-# def decrypt(filepath):
-#     with open(filepath, 'rb') as eFile:
-#         encrypted = eFile.read()
-#     decrypted = fernetObject.decrypt(encrypted)
-#     with open(filepath, 'wb') as dFile:
-#         dFile.write(decrypted)
-
 def resource_path(file_name):
     if getattr(sys, 'frozen', False):
         application_path = path.dirname(sys.executable)
@@ -158,65 +138,19 @@ def profile_path(user: str) -> str:
         raise ValueError("Invalid profile name.")
     return resource_path(str("../profiles/" + user + ".enc"))
 
-def generate_key(password: str, salt: bytes) -> bytes:
-    kdf = PBKDF2HMAC(
-        algorithm=SHA256(),
-        length=32,
-        salt=salt,
-        iterations=100000,
-    )
-    return kdf.derive(password.encode())
-
-def write_encrypt_file(file_path: str, data, password: str):
-    
-    with open(file_path, 'wb') as f:
-        pickle.dump(data, f)
-
-    with open(file_path, 'rb') as f:
-        data = f.read()
-
-    salt = os.urandom(16)
-    key = generate_key(password, salt)
-    iv = os.urandom(16)
-
-    cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
-    encryptor = cipher.encryptor()
-
-    padder = padding.PKCS7(algorithms.AES.block_size).padder()
-    padded_data = padder.update(data) + padder.finalize()
-
-    encrypted_data = encryptor.update(padded_data) + encryptor.finalize()
-
-    with open(file_path, 'wb') as f:
-        f.write(salt + iv + encrypted_data)
+def write_encrypt_file(file_path: str, profile, password: str) -> bool:
+    try:
+        storage.save_profile_file(file_path, profile, password)
+        return True
+    except OSError:
+        Error_Window("Unable to save the profile, please check that the profiles folder is writable.")
+        return False
 
 def read_decrypt_file(file_path: str, password: str):
-    message = ""
     try:
-        with open(file_path, 'rb') as f:
-            data = f.read()
-
-        salt, iv, encrypted_data = data[:16], data[16:32], data[32:]
-        key = generate_key(password, salt)
-
-        cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
-        decryptor = cipher.decryptor()
-
-        decrypted_padded_data = decryptor.update(encrypted_data) + decryptor.finalize()
-
-        unpadder = padding.PKCS7(algorithms.AES.block_size).unpadder()
-        deserialized_data = []
-
-        decrypted_data = unpadder.update(decrypted_padded_data) + unpadder.finalize()
-        deserialized_data = pickle.loads(decrypted_data)
-        
-        return deserialized_data
-
-    except ValueError as e:
-        message = "ValueError. Error"
-    except (pickle.UnpicklingError, EOFError) as e:
-        message = "Deserialization failed. Error"
-    except Exception as e:
-        message = "Unknown error. Error"
-    
-    Error_Window(message)
+        return storage.load_profile_file(file_path, password)
+    except storage.Profile_Decrypt_Error as e:
+        Error_Window(str(e))
+    except OSError:
+        Error_Window("Unable to read the profile file.")
+    return None

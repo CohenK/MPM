@@ -216,7 +216,7 @@ class Logic:
     def save_profile(self):
         filepath = helper.profile_path(self.profile.get_user())
         password = self.profile.get_password()
-        helper.write_encrypt_file(filepath, self.profile ,password)
+        return helper.write_encrypt_file(filepath, self.profile ,password)
     
     def exit_app(self):
         print("exiting")

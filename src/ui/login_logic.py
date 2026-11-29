@@ -73,9 +73,7 @@ class Logic():
                 Error_Window(message)
                 return
 
-            profiles = dict()
-            profiles[user] = Profile(user, password)
-            helper.write_encrypt_file(filepath, profiles[user], password)
+            helper.write_encrypt_file(filepath, Profile(user, password), password)
 
     def show_password(self,button, entry):
         if entry.get() == "(Password)":
