@@ -321,6 +321,9 @@ class Logic:
         if not self.profile.get_drive():
             self.profile.set_drive(GoogleDriveClient())
 
+        # save first so the backup matches what is on screen
+        if not self.save_profile():
+            return None
         filepath = helper.profile_path(self.profile.get_user())
         drive = self.profile.get_drive()
         file_id = drive.upload_file(root=self.root, file_path=filepath)
