@@ -1,15 +1,17 @@
-from collections import defaultdict
-
 class Profile:
-    def __init__(self, user ,password):
+    '''A user's profile. Each record is a dict with the keys: site, email, username and password.
+    A record is identified by its site, email and username, so two records cannot share all three.'''
+    def __init__(self, user, password, records=None):
         self.user = user
         self.password = password
-        self.accounts = defaultdict(dict)
+        self.records = []
         self.drive = None
-    
+        for record in records or []:
+            self.add_record(record.get('site', ''), record.get('email', ''), record.get('username', ''), record.get('password', ''))
+
     def get_drive(self):
         return self.drive
-    
+
     def set_drive(self, drive):
         self.drive = drive
 
@@ -25,61 +27,45 @@ class Profile:
     def set_password(self,password):
         self.password = password
 
-    def add_site(self, site,username, accountPassword):
-        if site in self.accounts:
-            if username in self.accounts[site]:
-                return False
-        self.accounts[str(site)][str(username)]=str(accountPassword)
+    def find_record(self, site, email, username):
+        for record in self.records:
+            if record['site'] == site and record['email'] == email and record['username'] == username:
+                return record
+        return None
+
+    def add_record(self, site, email, username, account_password)->bool:
+        if self.find_record(str(site), str(email), str(username)):
+            return False
+        self.records.append({'site': str(site), 'email': str(email), 'username': str(username), 'password': str(account_password)})
         return True
 
-    def update_password(self, site, username, newPassword):
-        if site in self.accounts:
-            if username in self.accounts[str(site)]:
-                self.accounts[str(site)][str(username)]=str(newPassword)
-            else:
-                print("There is currently no account associated with " + site + " with credentials: " + username)
-        else:
-            print("You do not currently have an account associated with the site: " + site)
+    def update_password(self, site, email, username, new_password)->bool:
+        record = self.find_record(site, email, username)
+        if not record:
+            return False
+        record['password'] = str(new_password)
+        return True
+
+    def delete_record(self, site, email, username)->bool:
+        record = self.find_record(site, email, username)
+        if not record:
+            return False
+        self.records.remove(record)
+        return True
+
+    def get_records(self):
+        '''Returns a copy of the records, sorted by site, then username, then email.'''
+        return sorted((dict(record) for record in self.records), key=lambda r: (r['site'], r['username'], r['email']))
 
     def list_sites(self):
-        sites = []
-        for a in self.accounts:
-            sites.append(a)
-        return sites
-
-    def get_accounts(self):
-        return self.accounts
+        return sorted({record['site'] for record in self.records})
 
     def get_usernames(self):
-        usernames = set()
-        for a in self.accounts:
-            for b in self.accounts[str(a)]:
-                usernames.add(b)
-        return usernames
+        return {record['username'] for record in self.records if record['username']}
 
-    def search_user(self, username):
-        result = defaultdict(dict)
-        for a in self.accounts:
-            if username in self.accounts[a]:
-                result[a][username]=self.accounts[a][username]
-        return result
+    def get_emails(self):
+        return {record['email'] for record in self.records if record['email']}
 
-    def delete_user(self, site, username):
-        if site in self.accounts:
-            if username in self.accounts[site]:
-                del self.accounts[site][username]
-                if len(self.accounts[site]) == 0:
-                    del self.accounts[site]
-                return True
-            else:
-                print("randerror")
-                return False
-        else:
-            print("You do not currently have an account associated with the site: " + site)
-            return False
-
-    def delete_site(self, site):
-        if site in self.accounts:
-            del self.accounts[site]
-        else:
-            print("You do not currently have an account associated with the site: " + site)
+    def search(self, term):
+        '''Returns the records whose username or email matches the given term exactly.'''
+        return [record for record in self.get_records() if term in (record['username'], record['email'])]

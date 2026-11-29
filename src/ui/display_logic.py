@@ -1,6 +1,5 @@
 import tkinter as tk
 from tkinter import filedialog
-from typing import OrderedDict
 from src.utils import helper
 from src.utils.google_drive_util import GoogleDriveClient
 import pyperclip
@@ -10,9 +9,9 @@ from src.ui.custom_widget_classes import Popup, Error_Window, Confirmation_Windo
 
 class Logic:
     def __init__(self, root:tk.Tk, display_frame, menu_bar, tree,search_entry,search_button,back_button,
-                current_site, current_user, current_pass, clear_button,edit_button,delete_button,add_button,
+                current_site, current_email, current_user, current_pass, clear_button,edit_button,delete_button,add_button,
                 lower_chars,upper_chars,num_chars,special_chars,generate_button,new_password,
-                callback, profile: Profile, accounts, sorted_dict, prev, screen_width, screen_height):
+                callback, profile: Profile, prev, screen_width, screen_height):
     
         self.root = root
         self.display_frame = display_frame
@@ -22,6 +21,7 @@ class Logic:
         self.search_button = search_button
         self.back_button = back_button
         self.current_site = current_site
+        self.current_email = current_email
         self.current_user = current_user
         self.current_pass = current_pass
         self.clear_button = clear_button
@@ -36,8 +36,6 @@ class Logic:
         self.new_password = new_password
         self.callback = callback
         self.profile = profile
-        self.accounts = accounts
-        self.sorted_dict = sorted_dict
         self.prev = prev
         self.screen_width = screen_width
         self.screen_height = screen_height
@@ -56,46 +54,45 @@ class Logic:
         self.thirtiary_color = '#AA6C39'
         self.thirtiary_light = '#D49A6A'
         self.thirtiary_dark = '#804515'
-        self.sort_dicts(self.accounts, self.sorted_dict)
-        self.insert_records(self.sorted_dict)
-        
-    def insert_records(self, data):
-        count=0
-        for site in data:
-            for credentials in data[site]:
-                self.tree.insert(parent='', index='end', iid=count, text='Parent', values=(site, credentials, data[site][credentials]))
-                count += 1
-    
-    def sort_dicts(self, data, result):
-        sorted_list = sorted(data.items())
-        for item in sorted_list:
-            temp = dict(item[1])
-            inner_sort = sorted(temp.items())
-            result[str(item[0])] = OrderedDict(inner_sort)
-    
+        self.insert_records(self.profile.get_records())
+
+    def get_current_fields(self):
+        return (self.current_site.get().strip(), self.current_email.get().strip(),
+                self.current_user.get().strip(), self.current_pass.get().strip())
+
+    def set_current_fields(self, site, email, username, password):
+        self.current_site.insert(0, site)
+        self.current_email.insert(0, email)
+        self.current_user.insert(0, username)
+        self.current_pass.insert(0, password)
+
+    def missing_fields(self, site, email, username, password):
+        # a record needs a site, a password and at least one of an email or a username
+        return site == '' or password == '' or (email == '' and username == '')
+
+    def refresh_autofill(self):
+        # get all emails and usernames again and refresh the comboboxes' lists for autofill
+        self.current_email.set_list(self.profile.get_emails())
+        self.current_user.set_list(self.profile.get_usernames())
+
     def display_current_records(self):
-        temp = OrderedDict()
-        accounts = self.profile.get_accounts()
-        self.sort_dicts(accounts, temp)
         self.destroy_all_records()
-        self.insert_records(temp)
+        self.insert_records(self.profile.get_records())
     
     def add_record(self):
-            site = self.current_site.get().strip()
-            user = self.current_user.get().strip()
-            password = self.current_pass.get().strip()
+            site, email, user, password = self.get_current_fields()
             self.current_site.delete(0, tk.END)
+            self.current_email.delete(0, tk.END)
             self.current_user.delete(0, tk.END)
             self.current_pass.delete(0, tk.END)
 
-            if site == '' or user == '' or password == '':
-                Error_Window("One or more fields is empty.")
+            if self.missing_fields(site, email, user, password):
+                Error_Window("A record needs a site, a password, and an email or a username.")
                 return 
-            if self.profile.add_site(site, user, password):
+            if self.profile.add_record(site, email, user, password):
                 self.display_current_records()
                 self.prev = None
-                # get all usernames again and refresh current_user's list for autofill
-                self.current_user.set_list(self.profile.get_usernames())
+                self.refresh_autofill()
             else:
                 Error_Window("Record already exists.")
 
@@ -108,17 +105,15 @@ class Logic:
         else:
             self.clear_current_selected()
             self.tree.focus(row)
-            record = self.tree.item(self.tree.focus())
-            site=record['values'][0]
-            username=record['values'][1]
-            password=record['values'][2]
+            # .set() keeps every cell as a string, .item()['values'] would turn values like "007" into the int 7
+            values = self.tree.set(row)
+            record = (values['Site'], values['Email'], values['User'], values['Password'])
             self.prev = record
-            self.current_site.insert(0, site)
-            self.current_user.insert(0, username)
-            self.current_pass.insert(0, password)
+            self.set_current_fields(*record)
             
     def clear_current_selected(self):
         self.current_site.delete(0, tk.END)
+        self.current_email.delete(0, tk.END)
         self.current_user.delete(0, tk.END)
         self.current_pass.delete(0, tk.END)
         self.prev = None
@@ -128,89 +123,79 @@ class Logic:
         if not self.prev:
             Error_Window("No record was selected.")
             return
-        prev_site=self.prev['values'][0]
-        prev_username=self.prev['values'][1]
-        prev_password=self.prev['values'][2]
-        site=self.current_site.get().strip()
-        username=self.current_user.get().strip()
-        password=self.current_pass.get().strip()
+        prev_site, prev_email, prev_username, prev_password = self.prev
+        site, email, username, password = self.get_current_fields()
 
-
-        if len(site) == 0 or len(username) == 0 or len(password)==0:
+        if self.missing_fields(site, email, username, password):
             self.clear_current_selected()
-            self.current_site.insert(0,prev_site)
-            self.current_user.insert(0,prev_username)
-            self.current_pass.insert(0,prev_password)
-            Error_Window("Some fields are missing.")
+            self.set_current_fields(prev_site, prev_email, prev_username, prev_password)
+            self.prev = (prev_site, prev_email, prev_username, prev_password)
+            Error_Window("A record needs a site, a password, and an email or a username.")
             return
         self.clear_current_selected()
 
         dialog = Confirmation_Window(self.root, 'Are you sure you want to make this change?')
         if dialog.result.get():
-            if site == prev_site and username == prev_username and password != prev_password:
-                self.profile.update_password(site,username,password)
+            if site == prev_site and email == prev_email and username == prev_username:
+                self.profile.update_password(site, email, username, password)
             else:
-                if self.profile.add_site(site, username, password):
-                    self.profile.delete_user(prev_site, prev_username)
+                if self.profile.add_record(site, email, username, password):
+                    self.profile.delete_record(prev_site, prev_email, prev_username)
                     self.prev = None
                 else:
-                    self.current_site.insert(0,prev_site)
-                    self.current_user.insert(0,prev_username)
-                    self.current_pass.insert(0,prev_password)
+                    self.set_current_fields(prev_site, prev_email, prev_username, prev_password)
                     Error_Window("Record already exists.")
             self.display_current_records()
+            self.refresh_autofill()
     
     def destroy_all_records(self):
         for row in self.tree.get_children():
                 self.tree.delete(row)
     
-    def insert_records(self, data):
+    def insert_records(self, records):
         count=0
-        for site in data:
-            for credentials in data[site]:
-                self.tree.insert(parent='', index='end', iid=count, text='Parent', values=(site, credentials, data[site][credentials]))
-                count += 1
+        for record in records:
+            self.tree.insert(parent='', index='end', iid=count, text='Parent', values=(record['site'], record['email'], record['username'], record['password']))
+            count += 1
     
     def query(self):
-        username = self.search_entry.get()
-        temp = OrderedDict()
-        results = self.profile.search_user(username)
+        term = self.search_entry.get()
+        results = self.profile.search(term)
         message = ""
-        if username == "(username)":
+        if term == "(username or email)":
             message = "Nothing entered"
             Error_Window(message)
             return
 
         if len(results) == 0:
-            if len(username)==0:
+            if len(term)==0:
                 message = "Nothing entered"
             else:
-                message = "No such username is in this database"
+                message = "No such username or email is in this database"
             Error_Window(message)    
             return
         self.search_entry.delete(0, tk.END)
-        self.search_entry.insert(0, "(username)")
+        self.search_entry.insert(0, "(username or email)")
         self.destroy_all_records()
-        self.sort_dicts(results, temp)
-        self.insert_records(temp)
+        self.insert_records(results)
         self.root.focus()
 
     def delete_record(self):
-        site=self.current_site.get().strip()
-        username=self.current_user.get().strip()
-        password = self.current_pass.get().strip()
+        site, email, username, password = self.get_current_fields()
         self.current_site.delete(0,tk.END)
+        self.current_email.delete(0,tk.END)
         self.current_user.delete(0,tk.END)
         self.current_pass.delete(0,tk.END)
 
-        if not site or not username or not password:
+        if self.missing_fields(site, email, username, password):
             Error_Window("Incomplete record information.")
             return
         dialog = Confirmation_Window(self.root, 'Are you sure you want to make this change?')
         if dialog.result.get():
-            if self.profile.delete_user(site, username):
+            if self.profile.delete_record(site, email, username):
                 self.prev = None
                 self.display_current_records()
+                self.refresh_autofill()
             else:
                 Error_Window("No such record exists.")
 
@@ -218,7 +203,7 @@ class Logic:
         record = self.tree.item(self.tree.focus())
         if len(self.tree.selection()) == 0:
             return
-        password = record['values'][2]
+        password = record['values'][3]
         pyperclip.copy(password)
     
     def user_logout(self):
@@ -369,9 +354,10 @@ class Logic:
         help.grid_rowconfigure(1,weight=1)
         help.grid_columnconfigure(0, weight=1)
         message = ("To edit your main account go to Settings > Edit Password or Settings > Edit Username, \n " +
-                   "To edit each individual username and/or site, please select them from the list and this will \n" + 
+                   "To edit each individual site, email, username and/or password, please select them from the list and this will \n" + 
                    "auto populate the commands section where you can make edits and/or deletion by clicking the respective buttons. \n" + 
-                   "You can also type in a brand new site, username and password and use the \"add\" button to add a brand new record.")
+                   "You can also type in a brand new site, email and/or username, and password and use the \"add\" button to add a brand new record. \n" +
+                   "Right click a row to copy its password, or double click a row to copy its username.")
         tk.Label(help, text=message, bg=self.primary_light, fg=self.secondary_dark).grid(row=0, column=0)
         tk.Button(help, text="OK", font=['Calibri','12'], bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
     

@@ -1,6 +1,5 @@
 import tkinter as tk
 from tkinter import ttk
-from typing import OrderedDict
 from src.utils import helper
 from src.classes import Profile
 from src.ui.display_logic import Logic
@@ -27,10 +26,9 @@ class Display:
 
         self.callback = callback
         self.profile = user_profile
-        self.accounts = self.profile.get_accounts()
-        self.sorted_dict = OrderedDict()
         self.prev = None
         self.usernames = self.profile.get_usernames()
+        self.emails = self.profile.get_emails()
 
         # some functions for bindings
         def select_all(event):
@@ -102,13 +100,15 @@ class Display:
         self.scroll.pack(side=tk.RIGHT, fill=tk.Y)    
         self.scroll.config(command=self.tree.yview)
         
-        self.tree['columns'] = ("Site", "User", "Password")
+        self.tree['columns'] = ("Site", "Email", "User", "Password")
         self.tree.column("#0", width = 0, stretch=tk.NO)
         self.tree.column("Site", anchor=tk.W, width= 200, minwidth=200)
+        self.tree.column("Email", anchor=tk.W, width= 200, minwidth=200)
         self.tree.column("User", anchor=tk.W, width= 200, minwidth=200)
         self.tree.column("Password", anchor=tk.W, width= 200, minwidth=200)
         self.tree.heading('#0', text="", anchor=tk.W)
         self.tree.heading('Site', text="Site", anchor=tk.W)
+        self.tree.heading('Email', text="Email", anchor=tk.W)
         self.tree.heading('User', text="User", anchor=tk.W)
         self.tree.heading('Password', text="Password", anchor=tk.W)
         self.tree.bind("<Button-1>", self.on_tree_left_click)
@@ -127,7 +127,7 @@ class Display:
         self.back_button = tk.Button(self.look_up, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='BACK', width=12, command=self.display_current_records)
         
         self.search_entry.grid(row=0,column=0,sticky='NSEW', padx=5)
-        helper.entry_QOF(self.search_entry, self.query, '(username)')
+        helper.entry_QOF(self.search_entry, self.query, '(username or email)')
 
         self.search_button.grid(row=0, column=1, sticky='NSEW', padx=5)
         self.back_button.grid(row=0, column=2, sticky='NSEW', padx=5)
@@ -141,9 +141,11 @@ class Display:
         self.commands.grid_columnconfigure(0, weight=3)
         self.commands.grid_columnconfigure(1, weight=3)
         self.commands.grid_columnconfigure(2, weight=3)
-        self.commands.grid_columnconfigure(3, weight=1)
+        self.commands.grid_columnconfigure(3, weight=3)
+        self.commands.grid_columnconfigure(4, weight=1)
 
         self.current_site = tk.Entry(self.commands, font=('Calibri 16'), justify=tk.LEFT,bd=2)
+        self.current_email = cw.Autocomplete_Combobox(self.commands, font=('Calibri 16'), justify=tk.LEFT)
         self.current_user = cw.Autocomplete_Combobox(self.commands, font=('Calibri 16'), justify=tk.LEFT)
         self.current_pass = tk.Entry(self.commands, font=('Calibri 16'), justify=tk.LEFT,bd=2)
         self.clear_button = tk.Button(self.commands, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='CLEAR', command=self.clear_current_selected, width=12, height=1)
@@ -154,13 +156,16 @@ class Display:
     
         
         self.current_site.grid(row=0, column=0, sticky='NSEW', padx=5, pady=5)
-        self.current_user.grid(row=0, column=1, sticky='NSEW', padx=5, pady=5)
-        self.current_pass.grid(row=0, column=2, sticky='NSEW', padx=5, pady=5)
-        self.clear_button.grid(row=0, column=3, sticky='NSEW', padx=5, pady=5)
+        self.current_email.grid(row=0, column=1, sticky='NSEW', padx=5, pady=5)
+        self.current_user.grid(row=0, column=2, sticky='NSEW', padx=5, pady=5)
+        self.current_pass.grid(row=0, column=3, sticky='NSEW', padx=5, pady=5)
+        self.clear_button.grid(row=0, column=4, sticky='NSEW', padx=5, pady=5)
         self.edit_button.grid(row=1, column=0, sticky='NSEW', padx=5, pady=5)
         self.delete_button.grid(row=1, column=1, sticky='NSEW', padx=5, pady=5)
         self.add_button.grid(row=1, column=2, sticky='NSEW', padx=5, pady=5)
-        # assigning all usernames to combobox for autofill
+        # assigning all emails and usernames to their comboboxes for autofill
+        self.current_email.set_list(self.emails)
+        self.current_email.bind("<Control-a>", select_all)
         self.current_user.set_list(self.usernames)
         self.current_user.bind("<Control-a>", select_all)
 
@@ -208,18 +213,15 @@ class Display:
 
         
         self.logic = Logic(self.root, self.display_frame,self.menu_bar, self.tree,self.search_entry,self.search_button,self.back_button,
-                           self.current_site, self.current_user, self.current_pass, self.clear_button,self.edit_button,self.delete_button,self.add_button,
+                           self.current_site, self.current_email, self.current_user, self.current_pass, self.clear_button,self.edit_button,self.delete_button,self.add_button,
                            self.lower_chars,self.upper_chars,self.num_chars,self.special_chars,self.generate_button,self.new_password,
-                           self.callback, self.profile, self.accounts, self.sorted_dict, self.prev, self.screen_width, self.screen_height)
+                           self.callback, self.profile, self.prev, self.screen_width, self.screen_height)
 
-    def insert_records(self, data):
-        self.logic.insert_records(data)
+    def insert_records(self, records):
+        self.logic.insert_records(records)
     
     def determine_focus(self, event):
         self.logic.determine_focus()
-    
-    def sort_dicts(self, data, result):
-        self.logic.sort_dicts(data,result)
     
     def display_current_records(self):
         self.logic.display_current_records()
@@ -242,9 +244,6 @@ class Display:
     
     def destroy_all_records(self):
         self.logic.destroy_all_records()
-    
-    def insert_records(self, data):
-        self.logic.insert_records(data)
     
     def query(self):
         self.logic.query()

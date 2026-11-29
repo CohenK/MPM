@@ -32,7 +32,7 @@ class Custom_Treeview(ttk.Treeview):
         row = self.identify_row(event.y)
         self.selection_set(row)
         selected_values = self.item(row)
-        password = selected_values.get("values")[2]
+        password = selected_values.get("values")[3]
         pyperclip.copy(password)
         popup = Popup(self, notification="copied "+password)
         popup.geometry("500x100")

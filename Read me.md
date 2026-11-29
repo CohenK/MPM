@@ -53,13 +53,17 @@ MPM (MyPasswordManager) is a password manager with a built in password generator
 
 - Search functionality
 
-  - If you wish to search for a specific username you may have used in the past with a site that was added to your profile, you can use the search area under the list of credentials and enter the username in question in input. Keep in mind that this search is case sensitive.
+  - If you wish to search for a specific username you may have used in the past with a site that was added to your profile, you can use the search area under the list of credentials and enter the username or email in question in the input. Keep in mind that this search is case sensitive.
   - There is no functionality to search via site name, but the credentials are sorted alphabetically by site name and then by username for the respective sites.
   - Once the you no longer wish to view the credentials with the given username you may click the back button to go back to view the entire list of credentials.
 
 - Clipboard functionality
 
   - If you wuold like to copy the password for a specific site to your clipboard, simply hover over the row that contains the password and right click or mouse button two. This will have the password for that site copied into your clipboard.
+
+- Records
+
+  - Each record stores a site, an email, a username and a password. A record needs a site, a password, and at least one of an email or a username.
 
 - Edit/Delete/Add functionality
 
