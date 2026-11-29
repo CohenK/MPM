@@ -147,6 +147,17 @@ def resource_path(file_name):
     full_path = path.join(application_path, file_name)
     return full_path
 
+def valid_username(user: str) -> bool:
+    '''Profile names become file names, so only allow characters that cannot leave the profiles folder.'''
+    forbidden = set('<>:"/\\|?*')
+    return (0 < len(user) <= 64 and not user.startswith(".") and not user.endswith((".", " "))
+            and not any(c in forbidden or ord(c) < 32 for c in user))
+
+def profile_path(user: str) -> str:
+    if not valid_username(user):
+        raise ValueError("Invalid profile name.")
+    return resource_path(str("../profiles/" + user + ".enc"))
+
 def generate_key(password: str, salt: bytes) -> bytes:
     kdf = PBKDF2HMAC(
         algorithm=SHA256(),

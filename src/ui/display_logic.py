@@ -230,7 +230,7 @@ class Logic:
         self.callback()
 
     def save_profile(self):
-        filepath = helper.resource_path(str("../profiles/" + self.profile.get_user() + ".enc"))
+        filepath = helper.profile_path(self.profile.get_user())
         password = self.profile.get_password()
         helper.write_encrypt_file(filepath, self.profile ,password)
     
@@ -256,9 +256,9 @@ class Logic:
             self.root.wait_window(dialog)
             if dialog.result.get():
                 password = new_pass_entry.get().strip()
-                if password != '(New Password)':
+                if password != '(New Password)' and password != '':
                     self.profile.set_password(password)
-                    filepath = helper.resource_path(str("../profiles/" + self.profile.get_user() + ".enc"))
+                    filepath = helper.profile_path(self.profile.get_user())
                     helper.write_encrypt_file(filepath, self.profile, password)
                     new_password_window.destroy() 
                 else:
@@ -297,15 +297,19 @@ class Logic:
             self.root.wait_window(dialog)
             if dialog.result.get():
                 user = new_pass_entry.get().strip()
-                if user != '(New Username)':
-                    old = helper.resource_path("../profiles/"+ self.profile.get_user() + ".enc")
-                    new = helper.resource_path("../profiles/"+ user + ".enc")
+                if user == '(New Username)' or user == '':
+                    Error_Window("Username cannot be empty.")
+                elif not helper.valid_username(user):
+                    Error_Window("Usernames cannot contain any of < > : \" / \\ | ? *, start with '.', or end with '.' or a space.")
+                elif os.path.exists(helper.profile_path(user)):
+                    Error_Window("This user already exists.")
+                else:
+                    old = helper.profile_path(self.profile.get_user())
+                    new = helper.profile_path(user)
                     self.profile.set_user(user)
                     os.rename(old, new)
                     helper.write_encrypt_file(new, self.profile, self.profile.get_password())
                     new_user_window.destroy() 
-                else:
-                    Error_Window("Username cannot be empty.")
         
         new_pass_entry = tk.Entry(new_user_window, font=('Calibri 16'), justify=tk.LEFT, bd=2)
         helper.entry_QOF(new_pass_entry, change_username_window, "(New Username)")
@@ -333,7 +337,7 @@ class Logic:
         if not self.profile.get_drive():
             self.profile.set_drive(GoogleDriveClient())
 
-        filepath = helper.resource_path("../profiles/"+self.profile.get_user()+".enc")
+        filepath = helper.profile_path(self.profile.get_user())
         drive = self.profile.get_drive()
         file_id = drive.upload_file(root=self.root, file_path=filepath)
         return file_id

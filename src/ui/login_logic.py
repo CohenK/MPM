@@ -34,7 +34,10 @@ class Logic():
             Error_Window(message)
             return
         else:
-            filepath = helper.resource_path(str("../profiles/" + user + ".enc"))
+            if not helper.valid_username(user):
+                Error_Window("This user does not exist.")
+                return
+            filepath = helper.profile_path(user)
             
             if not exists(filepath):
                 message = "This user does not exist."
@@ -61,7 +64,10 @@ class Logic():
             Error_Window(message)
             return
         else:
-            filepath = helper.resource_path(str("../profiles/" + user + ".enc"))
+            if not helper.valid_username(user):
+                Error_Window("Usernames cannot contain any of < > : \" / \\ | ? *, start with '.', or end with '.' or a space.")
+                return
+            filepath = helper.profile_path(user)
             if exists(filepath):
                 message = "This user already exists."
                 Error_Window(message)
