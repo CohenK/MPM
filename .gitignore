@@ -19,8 +19,7 @@ ui/__pycache__/__init__.cpython-312.pyc
 ui/__pycache__/display_logic.cpython-312.pyc
 ui/__pycache__/display_ui.cpython-312.pyc
 ui/__pycache__/login_ui.cpython-312.pyc
-# Ignore user profiles, the app creates the Profiles folder when it starts
-Profiles/
+# Ignore user profiles, the app creates the profiles folder when it starts
 profiles/
 *.enc
 *.enc.v1.bak

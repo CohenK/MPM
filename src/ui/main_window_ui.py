@@ -8,7 +8,7 @@ from src.ui import colors
 
 class Main_Window():
     def __init__(self):
-        # make sure the Profiles folder exists, it is not committed to the repository
+        # make sure the profiles folder exists, it is not committed to the repository
         os.makedirs(helper.profiles_directory(), exist_ok=True)
         self.root = tk.Tk()
         self.root.geometry("1200x800")

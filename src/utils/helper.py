@@ -175,8 +175,8 @@ def app_directory() -> str:
     return path.dirname(path.dirname(path.dirname(path.realpath(__file__))))
 
 def profiles_directory() -> str:
-    '''Profiles are saved in a Profiles folder inside the app's own folder.'''
-    return path.join(app_directory(), "Profiles")
+    '''Profiles are saved in a profiles folder inside the app's own folder.'''
+    return path.join(app_directory(), "profiles")
 
 def valid_username(user: str) -> bool:
     '''Profile names become file names, so only allow characters that cannot leave the profiles folder.'''
