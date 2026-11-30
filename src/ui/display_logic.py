@@ -192,12 +192,19 @@ class Logic:
         password = self.tree.set(self.tree.focus(), 'Password')
         pyperclip.copy(password)
     
+    def save_before_leaving(self, action):
+        '''Saves the profile, and if that fails asks before leaving so changes are not lost without warning.'''
+        if self.save_profile():
+            return True
+        dialog = Confirmation_Window(self.root, 'Your changes could not be saved. ' + action + ' anyway and lose them?')
+        return dialog.result.get()
+
     def user_logout(self):
-        self.root.config(menu=None)
+        if not self.save_before_leaving('Log out'):
+            return
+        self.root.config(menu='')
         self.menu_bar.destroy()
-        self.save_profile()
         self.display_frame.destroy()
-        print("logging out")
         self.callback()
 
     def save_profile(self):
@@ -206,8 +213,8 @@ class Logic:
         return helper.write_encrypt_file(filepath, self.profile ,password)
     
     def exit_app(self):
-        print("exiting")
-        self.save_profile()
+        if not self.save_before_leaving('Exit'):
+            return
         self.root.destroy()
 
     def change_password(self):
