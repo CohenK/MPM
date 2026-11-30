@@ -222,6 +222,8 @@ class Display:
         self.lower_chars.bind_class("Entry", "<Control-a>", select_all)
 
         self.display_frame.bind_all("<Button-1>", self.determine_focus)
+        # bind_all applies to every window, so remove it on logout before the login screen is shown
+        self.display_frame.bind("<Destroy>", lambda event: self.root.unbind_all("<Button-1>") if event.widget is self.display_frame else None)
 
         
         self.logic = Logic(self.root, self.display_frame,self.menu_bar, self.tree,self.search_entry,self.search_button,self.back_button,

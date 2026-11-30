@@ -121,6 +121,8 @@ class Login():
         self.show_new_password.grid(row=1, column=0, sticky="NSEW", pady=5)
         
         self.root.bind("<Button-1>", determine_focus)
+        # remove the click handler once the login screen is gone so it does not run on the main screen
+        self.main_login_frame.bind("<Destroy>", lambda event: self.root.unbind("<Button-1>") if event.widget is self.main_login_frame else None)
 
         self.logic = Logic(self.root, self.main_login_frame, self.call_display,
                             self.login_user, self.login_pass, self.login_button, self.show_login_password,
