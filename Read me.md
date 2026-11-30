@@ -95,6 +95,7 @@ MPM (MyPasswordManager) is a password manager with a built in password generator
 
 - Security: each profile is encrypted with AES-256-GCM using a key derived from your profile password (PBKDF2-HMAC-SHA256, 600,000 iterations, random salt per save). The password itself is never stored, and decrypted data only ever exists in memory. Any change to the file is detected and the profile will refuse to open rather than load altered data.
 - Profiles saved by older versions of MPM are converted to the new format the first time you log in. The original file is kept next to it as (username).enc.v1.bak, which you can delete once you have confirmed everything looks right.
+- To convert several old profiles at once without logging in to each one, run `python scripts/migrate_profiles.py <profiles folder>` from the project folder. It writes converted copies to a converted_profiles folder and leaves the originals untouched (use `--in-place` to convert them where they are).
 
 - The app saves your profile information on logout and on exit via the close button on the top right corner. However if any unexpected power outages or system error occurs, it does not save in these situations. With this in mind please if there are large amounts of new entries or edits please save your profile periodically via **Settings > Save**.
 
