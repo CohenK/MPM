@@ -5,25 +5,11 @@ from src.utils import helper
 from src.classes import Profile
 from src.ui.display_logic import Logic
 import src.ui.custom_widget_classes as cw
+from src.ui import colors
   
 class Display:
     def __init__(self, root, user_profile: Profile, callback):
         #general properties and member variables 
-        self.primary_color = '#226666'
-        self.primary_lighter = "#407F7F"
-        self.primary_light = '#669999'
-        self.primary_darker = '#0D4D4D'
-        self.primary_dark = '#003333'
-
-        self.secondary_color = '#2E4172'
-        self.secondary_light = '#7887AB'
-        self.secondary_lighter = '#4F628E'
-        self.secondary_darker = '#162955'
-        self.secondary_dark = '#061539'
-
-        self.thirtiary_color = '#AA6C39'
-        self.thirtiary_light = '#D49A6A'
-        self.thirtiary_dark = '#804515'
 
         self.callback = callback
         self.profile = user_profile
@@ -76,12 +62,12 @@ class Display:
         #setting up the styles for treeview
         self.style = ttk.Style()
         self.style.theme_use("default")
-        self.style.configure('Treeview.Heading', background=self.secondary_lighter, padding=(0,5))
-        self.style.configure('Treeview', font=('Calibri 13'), rowheight=30, background=self.secondary_light, foreground = self.secondary_dark, activeforeground=self.secondary_dark, fieldbackground = self.secondary_light)
-        self.style.map("Treeview", background=[('selected', self.secondary_color)])
+        self.style.configure('Treeview.Heading', background=colors.heading, padding=(0,5))
+        self.style.configure('Treeview', font=('Calibri 13'), rowheight=30, background=colors.panel, foreground = colors.text, activeforeground=colors.text, fieldbackground = colors.panel)
+        self.style.map("Treeview", background=[('selected', colors.selected)])
 
         #make display frame
-        self.display_frame = tk.Frame(self.root, bg=self.primary_color)
+        self.display_frame = tk.Frame(self.root, bg=colors.background)
         self.display_frame.grid(row=0, column=0, sticky='NSEW')
         self.display_frame.rowconfigure(0, weight=10)
         self.display_frame.rowconfigure(1, weight=1, minsize=60)
@@ -90,7 +76,7 @@ class Display:
         self.display_frame.columnconfigure(0, weight=1)
 
         #setting up the treeview and scrollbar
-        self.content=tk.Frame(self.display_frame, highlightbackground=self.primary_darker, highlightthickness=2)
+        self.content=tk.Frame(self.display_frame, highlightbackground=colors.border, highlightthickness=2)
         self.content.grid(row=0, column=0, sticky='NSEW' ,padx=10, pady=10)
         self.content.parent = self.display_frame
 
@@ -115,8 +101,8 @@ class Display:
         self.tree.bind("<Button-1>", self.on_tree_left_click)
 
         #setting up search section
-        self.look_up = tk.LabelFrame(self.display_frame, text="Search", padx=10, pady=10, bd=3, bg=self.primary_color)
-        self.look_up.configure(font=("Calibri", 14, "bold"),foreground=self.thirtiary_light)
+        self.look_up = tk.LabelFrame(self.display_frame, text="Search", padx=10, pady=10, bd=3, bg=colors.background)
+        self.look_up.configure(font=("Calibri", 14, "bold"),foreground=colors.accent)
         self.look_up.grid(row=1, column=0, sticky='NSEW', padx=10, pady=5)
         self.look_up.grid_rowconfigure(0, weight=1)
         self.look_up.grid_columnconfigure(0, weight=3)
@@ -124,8 +110,8 @@ class Display:
         self.look_up.grid_columnconfigure(2, weight=1)
 
         self.search_entry = tk.Entry(self.look_up, font=('Calibri 16'), justify=tk.LEFT,bd=2)
-        self.search_button = tk.Button(self.look_up, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='SEARCH', width=12, command=self.query)
-        self.back_button = tk.Button(self.look_up, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='BACK', width=12, command=self.display_current_records)
+        self.search_button = tk.Button(self.look_up, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='SEARCH', width=12, command=self.query)
+        self.back_button = tk.Button(self.look_up, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='BACK', width=12, command=self.display_current_records)
         
         self.search_entry.grid(row=0,column=0,sticky='NSEW', padx=5)
         helper.entry_QOF(self.search_entry, self.query, '(username or email)')
@@ -134,8 +120,8 @@ class Display:
         self.back_button.grid(row=0, column=2, sticky='NSEW', padx=5)
 
         #setting up command section
-        self.commands = tk.LabelFrame(self.display_frame, text="Commands", padx=10, pady=10, bd=3, bg=self.primary_color)
-        self.commands.configure(font=("Calibri", 14, "bold"),foreground=self.thirtiary_light)
+        self.commands = tk.LabelFrame(self.display_frame, text="Commands", padx=10, pady=10, bd=3, bg=colors.background)
+        self.commands.configure(font=("Calibri", 14, "bold"),foreground=colors.accent)
         self.commands.grid(row=2, column=0, sticky='NSEW', padx=10, pady=5)
         self.commands.grid_rowconfigure(0, weight=0)
         self.commands.grid_rowconfigure(1, weight=1)
@@ -148,18 +134,18 @@ class Display:
 
         # labels above each input so it is clear which field is which
         for column, text in enumerate(("Website", "Email", "Username", "Password")):
-            label = tk.Label(self.commands, text=text, font=("Calibri", 12, "bold"), bg=self.primary_color, fg=self.thirtiary_light, anchor=tk.W)
+            label = tk.Label(self.commands, text=text, font=("Calibri", 12, "bold"), bg=colors.background, fg=colors.accent, anchor=tk.W)
             label.grid(row=0, column=column, sticky='NSEW', padx=5)
 
         self.current_site = tk.Entry(self.commands, font=('Calibri 16'), justify=tk.LEFT,bd=2)
         self.current_email = cw.Autocomplete_Combobox(self.commands, font=('Calibri 16'), justify=tk.LEFT)
         self.current_user = cw.Autocomplete_Combobox(self.commands, font=('Calibri 16'), justify=tk.LEFT)
         self.current_pass = tk.Entry(self.commands, font=('Calibri 16'), justify=tk.LEFT,bd=2)
-        self.clear_button = tk.Button(self.commands, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='CLEAR', command=self.clear_current_selected, width=12, height=1)
+        self.clear_button = tk.Button(self.commands, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='CLEAR', command=self.clear_current_selected, width=12, height=1)
         
-        self.edit_button = tk.Button(self.commands, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='EDIT', command=self.edit_account, width=12, height=1)
-        self.delete_button = tk.Button(self.commands, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='DELETE', command=self.delete_record, width=12, height=1)
-        self.add_button = tk.Button(self.commands, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='ADD', command=self.add_record, width=12, height=1)
+        self.edit_button = tk.Button(self.commands, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='EDIT', command=self.edit_account, width=12, height=1)
+        self.delete_button = tk.Button(self.commands, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='DELETE', command=self.delete_record, width=12, height=1)
+        self.add_button = tk.Button(self.commands, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='ADD', command=self.add_record, width=12, height=1)
     
         
         self.current_site.grid(row=1, column=0, sticky='NSEW', padx=5, pady=5)
@@ -182,8 +168,8 @@ class Display:
 
         #setting up password generator section
         # the header is a label plus a help icon, so it is passed to the LabelFrame as its labelwidget
-        self.generator_header = tk.Frame(self.display_frame, bg=self.primary_color)
-        tk.Label(self.generator_header, text="Password Generator", font=("Calibri", 14, "bold"), bg=self.primary_color, fg=self.thirtiary_light).pack(side=tk.LEFT)
+        self.generator_header = tk.Frame(self.display_frame, bg=colors.background)
+        tk.Label(self.generator_header, text="Password Generator", font=("Calibri", 14, "bold"), bg=colors.background, fg=colors.accent).pack(side=tk.LEFT)
         generator_help = ("Type how many of each kind of character you want, then click GENERATE.\n\n"
                           "(lower): lower case letters a-z\n"
                           "(upper): upper case letters A-Z\n"
@@ -194,7 +180,7 @@ class Display:
                           "The generated password is also copied to your clipboard.")
         self.generator_help_icon = cw.Help_Icon(self.generator_header, generator_help)
         self.generator_help_icon.pack(side=tk.LEFT, padx=(6, 0))
-        self.password_generator = tk.LabelFrame(self.display_frame, labelwidget=self.generator_header, padx=10, pady=10, bd=3, bg=self.primary_color)
+        self.password_generator = tk.LabelFrame(self.display_frame, labelwidget=self.generator_header, padx=10, pady=10, bd=3, bg=colors.background)
         self.password_generator.grid(row=3, column=0, sticky='NSEW', padx=10, pady=5)
         self.password_generator.grid_rowconfigure(0, weight=1)
         self.password_generator.grid_columnconfigure(0, weight=5)
@@ -208,7 +194,7 @@ class Display:
         self.upper_chars = tk.Entry(self.password_generator, font=('Calibri','16'), justify=tk.LEFT,bd=2)
         self.num_chars = tk.Entry(self.password_generator, font=('Calibri','16'), justify=tk.LEFT,bd=2)
         self.special_chars = tk.Entry(self.password_generator, font=('Calibri','16'), justify=tk.LEFT,bd=2)
-        self.generate_button = tk.Button(self.password_generator, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='GENERATE', width=12, command=self.password_generation)
+        self.generate_button = tk.Button(self.password_generator, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='GENERATE', width=12, command=self.password_generation)
         self.new_password = tk.Entry(self.password_generator, font=('Calibri','16'), justify=tk.LEFT,bd=2)
 
         self.lower_chars.grid(row=0, column=0, sticky='NSEW', padx=5, pady=5)

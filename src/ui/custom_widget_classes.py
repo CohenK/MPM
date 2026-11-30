@@ -2,22 +2,7 @@ import tkinter as tk
 from tkinter import ttk
 from src.utils import helper
 import pyperclip
-
-primary_color = '#226666'
-primary_lighter = "#407F7F"
-primary_light = '#669999'
-primary_darker = '#0D4D4D'
-primary_dark = '#003333'
-
-secondary_color = '#2E4172'
-secondary_light = '#7887AB'
-secondary_lighter = '#4F628E'
-secondary_darker = '#162955'
-secondary_dark = '#061539'
-
-thirtiary_color = '#AA6C39'
-thirtiary_light = '#D49A6A'
-thirtiary_dark = '#804515'
+from src.ui import colors
 
 class Custom_Treeview(ttk.Treeview):
     def __init__(self, parent, **kw):
@@ -62,8 +47,8 @@ class Tooltip:
             return
         self.window = tk.Toplevel(self.widget)
         self.window.overrideredirect(True)
-        self.window.config(background=secondary_dark)
-        label = tk.Label(self.window, text=self.text, font=['Calibri','11'], bg=primary_light, fg=secondary_dark, justify=tk.LEFT, padx=10, pady=8, wraplength=520)
+        self.window.config(background=colors.text)
+        label = tk.Label(self.window, text=self.text, font=['Calibri','11'], bg=colors.popup_background, fg=colors.text, justify=tk.LEFT, padx=10, pady=8, wraplength=520)
         label.pack(padx=1, pady=1)
         self.window.update_idletasks()
         # place the tooltip above the widget, kept inside the screen
@@ -82,14 +67,14 @@ class Tooltip:
 
 class Help_Icon(tk.Canvas):
     '''A question mark in a circle that explains something in a tooltip when hovered.'''
-    def __init__(self, parent, text, size=20, bg=primary_color, **kw):
+    def __init__(self, parent, text, size=20, bg=colors.background, **kw):
         super().__init__(parent, width=size, height=size, bg=bg, highlightthickness=0, cursor='question_arrow', **kw)
         # an outlined circle in the header color, it brightens while hovered
-        self.circle = self.create_oval(2, 2, size - 2, size - 2, outline=thirtiary_light, width=2)
-        self.mark = self.create_text(size / 2, size / 2, text="?", font=('Calibri', int(size * 0.55), 'bold'), fill=thirtiary_light)
+        self.circle = self.create_oval(2, 2, size - 2, size - 2, outline=colors.accent, width=2)
+        self.mark = self.create_text(size / 2, size / 2, text="?", font=('Calibri', int(size * 0.55), 'bold'), fill=colors.accent)
         self.tooltip = Tooltip(self, text)
         self.bind("<Enter>", lambda event: self.set_color('white'), add='+')
-        self.bind("<Leave>", lambda event: self.set_color(thirtiary_light), add='+')
+        self.bind("<Leave>", lambda event: self.set_color(colors.accent), add='+')
 
     def set_color(self, color):
         self.itemconfigure(self.circle, outline=color)
@@ -99,10 +84,10 @@ class Popup(tk.Toplevel):
     def __init__(self,parent:tk.Tk,notification, **kw):
         super().__init__(parent, **kw)
         self.overrideredirect(True)
-        self.config(background=primary_light)
+        self.config(background=colors.popup_background)
         self.rowconfigure(0, weight=1)
         self.columnconfigure(0, weight=1)
-        message_label = tk.Label(self, text=notification, font=['Calibri','12','bold'], bg=primary_light, fg=secondary_dark, wraplength=500)
+        message_label = tk.Label(self, text=notification, font=['Calibri','12','bold'], bg=colors.popup_background, fg=colors.text, wraplength=500)
         message_label.grid(row=0, column=0)
         self.update_idletasks()
         # Set the window size based on the label size, with some padding
@@ -162,7 +147,7 @@ class Autocomplete_Combobox(ttk.Combobox):
 class Error_Window(tk.Toplevel):
     def __init__(self, error_message, **kw):
         super().__init__(**kw)
-        self.config(bg=primary_color)
+        self.config(bg=colors.background)
         self.grid_rowconfigure(0,weight=1)
         self.grid_rowconfigure(1,weight=1)
         self.grid_columnconfigure(0,weight=1)
@@ -171,8 +156,8 @@ class Error_Window(tk.Toplevel):
         self.title("MPM Error Detected")
         self.minsize(500,100)
         self.protocol("WM_DELETE_WINDOW", self.kill_error_window)
-        message_label = tk.Label(self, text=error_message, font=("Calibri 16 bold"), bg=primary_color, wraplength=500)
-        self.okButton = tk.Button(self, bg=thirtiary_light, fg='black', activebackground=thirtiary_color, activeforeground='black', text = "OK", padx=15 ,command =self.kill_error_window)
+        message_label = tk.Label(self, text=error_message, font=("Calibri 16 bold"), bg=colors.background, wraplength=500)
+        self.okButton = tk.Button(self, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text = "OK", padx=15 ,command =self.kill_error_window)
         message_label.grid(row=0, column=0)
         self.okButton.grid(row=1, column=0, sticky="N")
         self.focus_set()
@@ -199,7 +184,7 @@ class Confirmation_Window(tk.Toplevel):
         self.result = tk.BooleanVar()
         self.title("MPM Confirmation")
         self.geometry("750x100")
-        self.config(bg=primary_color)
+        self.config(bg=colors.background)
         self.minsize(750,100)
         self.maxsize(750,100)
         self.grab_set()
@@ -208,10 +193,10 @@ class Confirmation_Window(tk.Toplevel):
         self.grid_columnconfigure(1, weight=1)
         self.focus_set()
 
-        label = tk.Label(self, text=message, bg=primary_color)
+        label = tk.Label(self, text=message, bg=colors.background)
         label.config(font=('Calibri',14,'bold'))
-        confirm_button= tk.Button(self, bg=thirtiary_light, fg='black', activebackground=thirtiary_color, activeforeground='black', text = "Confirm", padx=15 ,command=self.confirm)
-        cancel_button= tk.Button(self, bg=thirtiary_light, fg='black', activebackground=thirtiary_color, activeforeground='black', text = "Cancel", padx=15 ,command=self.cancel)
+        confirm_button= tk.Button(self, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text = "Confirm", padx=15 ,command=self.confirm)
+        cancel_button= tk.Button(self, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text = "Cancel", padx=15 ,command=self.cancel)
         confirm_button.config(font=('Calibri',10,'bold'))
         cancel_button.config(font=('Calibri',10,'bold'))
         label.grid(row=0, column=0, columnspan=2, pady=10)

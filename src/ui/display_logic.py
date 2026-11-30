@@ -6,6 +6,7 @@ import pyperclip
 from src.classes import Profile
 import os
 from src.ui.custom_widget_classes import Popup, Error_Window, Confirmation_Window
+from src.ui import colors
 
 class Logic:
     def __init__(self, root:tk.Tk, display_frame, menu_bar, tree,search_entry,search_button,back_button,
@@ -39,21 +40,7 @@ class Logic:
         self.prev = prev
         self.screen_width = screen_width
         self.screen_height = screen_height
-        self.primary_color = '#226666'
-        self.primary_lighter = "#407F7F"
-        self.primary_light = '#669999'
-        self.primary_darker = '#0D4D4D'
-        self.primary_dark = '#003333'
 
-        self.secondary_color = '#2E4172'
-        self.secondary_light = '#7887AB'
-        self.secondary_lighter = '#4F628E'
-        self.secondary_darker = '#162955'
-        self.secondary_dark = '#061539'
-
-        self.thirtiary_color = '#AA6C39'
-        self.thirtiary_light = '#D49A6A'
-        self.thirtiary_dark = '#804515'
         self.insert_records(self.profile.get_records())
 
     def get_current_fields(self):
@@ -225,7 +212,7 @@ class Logic:
 
     def change_password(self):
         new_password_window = tk.Toplevel(padx=5, pady=7)
-        new_password_window.config(bg=self.primary_color)
+        new_password_window.config(bg=colors.background)
         new_password_window.geometry("550x150")
         new_password_window.minsize(550, 150)
         new_password_window.maxsize(550, 150)
@@ -252,7 +239,7 @@ class Logic:
         helper.entry_QOF(new_pass_entry, change_password_window, "(New Password)")
         new_pass_entry.grid(row=0, column=0, sticky='NEWS',padx=5,pady=30)
             
-        edit_button = tk.Button(new_password_window, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='Edit', command=change_password_window, width=7)
+        edit_button = tk.Button(new_password_window, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='Edit', command=change_password_window, width=7)
         edit_button.grid(row=0, column=1, sticky='NEWS',padx=5,pady=30)
 
         def focusRoot(event):
@@ -266,7 +253,7 @@ class Logic:
 
     def change_username(self):
         new_user_window = tk.Toplevel(padx=5, pady=7)
-        new_user_window.config(bg=self.primary_color)
+        new_user_window.config(bg=colors.background)
         new_user_window.geometry("550x150")
         new_user_window.minsize(550, 150)
         new_user_window.maxsize(550, 150)
@@ -299,7 +286,7 @@ class Logic:
         helper.entry_QOF(new_pass_entry, change_username_window, "(New Username)")
         new_pass_entry.grid(row=0, column=0, sticky='NEWS',padx=5,pady=30)
             
-        edit_button = tk.Button(new_user_window, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='Edit', command=change_username_window, width=7)
+        edit_button = tk.Button(new_user_window, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='Edit', command=change_username_window, width=7)
         edit_button.grid(row=0, column=1, sticky='NEWS',padx=5,pady=30)
 
         def focusRoot(event):
@@ -348,7 +335,7 @@ class Logic:
     def edit_help(self):
         help = tk.Toplevel()
         help.overrideredirect(True)
-        help.config(background=self.primary_light)
+        help.config(background=colors.popup_background)
         help.minsize(750,500)
         help.maxsize(750,500)
         helper.window_centering(help,500,75,help.winfo_screenwidth(),help.winfo_screenheight())
@@ -360,13 +347,13 @@ class Logic:
                    "auto populate the commands section where you can make edits and/or deletion by clicking the respective buttons. \n" + 
                    "You can also type in a brand new site, email and/or username, and password and use the \"add\" button to add a brand new record. \n" +
                    "Right click a row to copy its password, or double click a row to copy its username.")
-        tk.Label(help, text=message, bg=self.primary_light, fg=self.secondary_dark).grid(row=0, column=0)
-        tk.Button(help, text="OK", font=['Calibri','12'], bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
+        tk.Label(help, text=message, bg=colors.popup_background, fg=colors.text).grid(row=0, column=0)
+        tk.Button(help, text="OK", font=['Calibri','12'], bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
     
     def password_help(self):
         help = tk.Toplevel()
         help.overrideredirect(True)
-        help.config(background=self.primary_light)
+        help.config(background=colors.popup_background)
         help.minsize(750,500)
         help.maxsize(750,500)
         helper.window_centering(help,500,75,help.winfo_screenwidth(),help.winfo_screenheight())
@@ -384,13 +371,13 @@ class Logic:
                    "1 lower case, 2 upper case, 3 numbers and 4 special characters. \n" +
                    "If no input is present the generator will randomly generate a password that \n" + 
                    "is 8-15 characters long and include at least 1 of each type of character.")
-        tk.Label(help, text=message, bg=self.primary_light, fg=self.secondary_dark).grid(row=0, column=0)
-        tk.Button(help, text="OK", font=['Calibri','12'], bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
+        tk.Label(help, text=message, bg=colors.popup_background, fg=colors.text).grid(row=0, column=0)
+        tk.Button(help, text="OK", font=['Calibri','12'], bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
     
     def other_help(self):
         help = tk.Toplevel()
         help.overrideredirect(True)
-        help.config(background=self.primary_light)
+        help.config(background=colors.popup_background)
         help.minsize(750,500)
         help.maxsize(750,500)
         helper.window_centering(help,500,75,help.winfo_screenwidth(),help.winfo_screenheight())
@@ -400,8 +387,8 @@ class Logic:
         message = ("If there are any other questions that have not been answered in the other help sections \n" + 
                    "please visit https://github.com/CohenK/PassMan for a more detailed explanation guide on how \n" + 
                    "to use this application or email the developer at kangcohen@gmail.com, thank you for using MPM.")
-        tk.Label(help, text=message, bg=self.primary_light, fg=self.secondary_dark).grid(row=0, column=0)
-        tk.Button(help, text="OK", font=['Calibri','12'], bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
+        tk.Label(help, text=message, bg=colors.popup_background, fg=colors.text).grid(row=0, column=0)
+        tk.Button(help, text="OK", font=['Calibri','12'], bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
 
     def run(self):
         self.root.mainloop()
