@@ -27,3 +27,8 @@ profiles/
 # Ignore other virtual environment folder names
 .venv/
 venv/
+
+# Ignore PyInstaller and Inno Setup output
+build/
+dist/
+installer/
