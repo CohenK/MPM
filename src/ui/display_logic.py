@@ -320,7 +320,7 @@ class Logic:
         if self.profile.get_drive():
             self.profile.set_drive(None)
         else:
-            Popup(self.root, "There is currently no Google Drive associated with this profile.", width=650)
+            Popup(self.root, "There is currently no Google Drive associated with this profile.")
 
     def determine_focus(self):
         try:

@@ -23,9 +23,7 @@ class Custom_Treeview(ttk.Treeview):
             Popup(self, notification="this record has no " + name)
             return
         pyperclip.copy(value)
-        popup = Popup(self, notification="copied "+value)
-        popup.geometry("500x100")
-        popup.update_idletasks()
+        Popup(self, notification="copied "+value)
 
     def on_right_click(self, event):
         self.copy_cell(event, "Password", "password")
@@ -81,22 +79,27 @@ class Help_Icon(tk.Canvas):
         self.itemconfigure(self.mark, fill=color)
 
 class Popup(tk.Toplevel):
-    def __init__(self,parent:tk.Tk,notification, **kw):
+    '''A short notification that is centered on the app window and closes itself after a moment.'''
+    def __init__(self,parent:tk.Tk,notification, duration=1200, **kw):
         super().__init__(parent, **kw)
         self.overrideredirect(True)
-        self.config(background=colors.popup_background)
+        # a gold border so the popup stands out from the dark window behind it
+        self.config(background=colors.popup_background, highlightthickness=2, highlightbackground=colors.accent, highlightcolor=colors.accent)
         self.rowconfigure(0, weight=1)
         self.columnconfigure(0, weight=1)
-        message_label = tk.Label(self, text=notification, font=['Calibri','12','bold'], bg=colors.popup_background, fg=colors.text, wraplength=500)
+        message_label = tk.Label(self, text=notification, font=['Calibri','16','bold'], bg=colors.popup_background, fg=colors.text, wraplength=600, padx=30, pady=18)
         message_label.grid(row=0, column=0)
         self.update_idletasks()
-        # Set the window size based on the label size, with some padding
-        label_width = message_label.winfo_width()
-        label_height = message_label.winfo_height()
-        self.geometry(f"{label_width + 20}x{label_height + 20}")
 
-        helper.window_centering(self,self.winfo_width(),self.winfo_height(),self.winfo_screenwidth(),self.winfo_screenheight())
-        self.after(1000,self.destroy)
+        # center on the app window rather than the screen
+        window = parent.winfo_toplevel()
+        width = self.winfo_reqwidth()
+        height = self.winfo_reqheight()
+        x = window.winfo_rootx() + (window.winfo_width() - width) // 2
+        y = window.winfo_rooty() + (window.winfo_height() - height) // 2
+        self.geometry(f"{width}x{height}+{x}+{y}")
+        self.lift()
+        self.after(duration,self.destroy)
 
 class Autocomplete_Combobox(ttk.Combobox):
     def set_list(self, completion_list):
