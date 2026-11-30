@@ -5,7 +5,7 @@ from src.utils.google_drive_util import GoogleDriveClient
 import pyperclip
 from src.classes import Profile
 import os
-from src.ui.custom_widget_classes import Popup, Error_Window, Confirmation_Window
+from src.ui.custom_widget_classes import Popup, Error_Window, Confirmation_Window, Help_Window
 from src.ui import colors
 
 class Logic:
@@ -333,62 +333,30 @@ class Logic:
             print(error)
 
     def edit_help(self):
-        help = tk.Toplevel()
-        help.overrideredirect(True)
-        help.config(background=colors.popup_background)
-        help.minsize(750,500)
-        help.maxsize(750,500)
-        helper.window_centering(help,500,75,help.winfo_screenwidth(),help.winfo_screenheight())
-        help.grid_rowconfigure(0, weight=1)
-        help.grid_rowconfigure(1,weight=1)
-        help.grid_columnconfigure(0, weight=1)
-        message = ("To edit your main account go to Settings > Edit Password or Settings > Edit Username, \n " +
-                   "To edit each individual site, email, username and/or password, please select them from the list and this will \n" + 
-                   "auto populate the commands section where you can make edits and/or deletion by clicking the respective buttons. \n" + 
-                   "You can also type in a brand new site, email and/or username, and password and use the \"add\" button to add a brand new record. \n" +
+        message = ("To change the username or password you log in with, go to Settings > Change Username or Settings > Change Password.\n\n" +
+                   "To edit or delete a record, click it in the list. This fills in the Commands section, where you can change the " +
+                   "website, email, username and password and click EDIT, or click DELETE to remove it.\n\n" +
+                   "To add a new record, type a website, an email and/or a username, and a password, then click ADD. " +
+                   "A record needs either an email or a username, or both.\n\n" +
                    "Right click a row to copy its password, or double click a row to copy its username.")
-        tk.Label(help, text=message, bg=colors.popup_background, fg=colors.text).grid(row=0, column=0)
-        tk.Button(help, text="OK", font=['Calibri','12'], bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text,command=lambda event: help.destroy()).grid(row=1, column=0)
+        Help_Window("Editing an Account", message)
     
     def password_help(self):
-        help = tk.Toplevel()
-        help.overrideredirect(True)
-        help.config(background=colors.popup_background)
-        help.minsize(750,500)
-        help.maxsize(750,500)
-        helper.window_centering(help,500,75,help.winfo_screenwidth(),help.winfo_screenheight())
-        help.grid_rowconfigure(0, weight=1)
-        help.grid_rowconfigure(1,weight=1)
-        help.grid_columnconfigure(0, weight=1)
-        message = ("Included in this application is a password generation feature located at the bottom, \n " +
-                   "passwords generated from this tool are cryptographically secure and automatically added \n" + 
-                   "to your clipboard, so you can just paste this into the password field in the above section \n" +
-                   "to use them. There are three optional fields in the password generation tool section labeled: \n" + 
-                   "lower, upper, number, and special. These corresponds to the number of these respective characters \n" + 
-                   "that you would like to include in the password that you generate. \n \n" + 
-                   "For example if at the time of the generate button being clicked there is a: \n" +
-                   " 1, 2, 3 and 4 in the respective fields, the generated password will have: \n" + 
-                   "1 lower case, 2 upper case, 3 numbers and 4 special characters. \n" +
-                   "If no input is present the generator will randomly generate a password that \n" + 
-                   "is 8-15 characters long and include at least 1 of each type of character.")
-        tk.Label(help, text=message, bg=colors.popup_background, fg=colors.text).grid(row=0, column=0)
-        tk.Button(help, text="OK", font=['Calibri','12'], bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text,command=lambda event: help.destroy()).grid(row=1, column=0)
+        message = ("The password generator at the bottom of the window creates cryptographically secure passwords. " +
+                   "Each generated password is also copied to your clipboard, so you can paste it straight into the password field.\n\n" +
+                   "The four optional boxes, (lower), (upper), (number) and (special), set how many lower case letters, upper case letters, " +
+                   "numbers and special characters the password should have.\n\n" +
+                   "For example, entering 1, 2, 3 and 4 gives a password with 1 lower case letter, 2 upper case letters, " +
+                   "3 numbers and 4 special characters.\n\n" +
+                   "If all four boxes are left empty, the generator creates a password 8-15 characters long " +
+                   "with at least one of each type of character.")
+        Help_Window("Password Generator", message)
     
     def other_help(self):
-        help = tk.Toplevel()
-        help.overrideredirect(True)
-        help.config(background=colors.popup_background)
-        help.minsize(750,500)
-        help.maxsize(750,500)
-        helper.window_centering(help,500,75,help.winfo_screenwidth(),help.winfo_screenheight())
-        help.grid_rowconfigure(0, weight=1)
-        help.grid_rowconfigure(1,weight=1)
-        help.grid_columnconfigure(0, weight=1)
-        message = ("If there are any other questions that have not been answered in the other help sections \n" + 
-                   "please visit https://github.com/CohenK/PassMan for a more detailed explanation guide on how \n" + 
-                   "to use this application or email the developer at kangcohen@gmail.com, thank you for using MPM.")
-        tk.Label(help, text=message, bg=colors.popup_background, fg=colors.text).grid(row=0, column=0)
-        tk.Button(help, text="OK", font=['Calibri','12'], bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text,command=lambda event: help.destroy()).grid(row=1, column=0)
+        message = ("If your question is not answered in the other help sections, please visit https://github.com/CohenK/MPM " +
+                   "for a more detailed guide on how to use this application, or email the developer at kangcohen@gmail.com.\n\n" +
+                   "Thank you for using MPM.")
+        Help_Window("Other", message)
 
     def run(self):
         self.root.mainloop()

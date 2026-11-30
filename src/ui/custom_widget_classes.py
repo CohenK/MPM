@@ -147,8 +147,9 @@ class Autocomplete_Combobox(ttk.Combobox):
         self.select_clear()
         self.icursor(tk.END)
 
-class Error_Window(tk.Toplevel):
-    def __init__(self, error_message, **kw):
+class Message_Window(tk.Toplevel):
+    '''A titled window with a message and an OK button. It blocks the rest of the app until it is closed.'''
+    def __init__(self, message, title="MPM", font=("Calibri 16 bold"), justify=tk.CENTER, wraplength=500, **kw):
         super().__init__(**kw)
         self.config(bg=colors.popup_background)
         self.grid_rowconfigure(0,weight=1)
@@ -156,30 +157,43 @@ class Error_Window(tk.Toplevel):
         self.grid_columnconfigure(0,weight=1)
         self.max_width = self.winfo_screenwidth()
         self.max_height = self.winfo_screenheight()
-        self.title("MPM Error Detected")
+        self.title(title)
         self.minsize(500,100)
-        self.protocol("WM_DELETE_WINDOW", self.kill_error_window)
-        message_label = tk.Label(self, text=error_message, font=("Calibri 16 bold"), bg=colors.popup_background, wraplength=500)
-        self.okButton = tk.Button(self, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text = "OK", padx=15 ,command =self.kill_error_window)
+        self.protocol("WM_DELETE_WINDOW", self.kill_window)
+        message_label = tk.Label(self, text=message, font=font, bg=colors.popup_background, wraplength=wraplength, justify=justify, padx=10, pady=10)
+        self.okButton = tk.Button(self, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text = "OK", padx=15 ,command =self.kill_window)
         message_label.grid(row=0, column=0)
-        self.okButton.grid(row=1, column=0, sticky="N")
+        self.okButton.grid(row=1, column=0, sticky="N", pady=(0, 10))
         self.focus_set()
-        self.bind("<Return>", self.kill_error_window)  
+        self.bind("<Return>", self.kill_window)
+        self.bind("<Escape>", self.kill_window)
 
         self.update_idletasks()
-        # Set the window size based on the label size, with some padding
-        label_width = message_label.winfo_width()
-        label_height = message_label.winfo_height()
-        self.geometry(f"{label_width + 20}x{label_height + 20}")
-        helper.window_centering(self,self.winfo_width(),self.winfo_height(),self.winfo_screenwidth(),self.winfo_screenheight())
+        # Set the window size based on the label and button size, with some padding
+        width = message_label.winfo_reqwidth() + 20
+        height = message_label.winfo_reqheight() + self.okButton.winfo_reqheight() + 30
+        self.geometry(f"{width}x{height}")
+        helper.window_centering(self,width,height,self.winfo_screenwidth(),self.winfo_screenheight())
 
         self.grab_set()
         self.transient(self.master)
         self.master.wait_window(self)
-        
-    def kill_error_window(self, event=None):
+
+    def kill_window(self, event=None):
         self.grab_release()
         self.destroy()
+
+class Error_Window(Message_Window):
+    def __init__(self, error_message, **kw):
+        super().__init__(error_message, title="MPM Error Detected", **kw)
+
+    def kill_error_window(self, event=None):
+        self.kill_window()
+
+class Help_Window(Message_Window):
+    '''Longer, left aligned help text in the same style of window as the error messages.'''
+    def __init__(self, title, message, **kw):
+        super().__init__(message, title="MPM Help - " + title, font=("Calibri", 13), justify=tk.LEFT, wraplength=700, **kw)
 
 class Confirmation_Window(tk.Toplevel):
     def __init__(self,parent,message):
