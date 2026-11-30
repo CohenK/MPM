@@ -2,7 +2,7 @@ from src.utils import helper
 import tkinter as tk
 from os.path import exists
 from src.classes import Profile
-from src.ui.custom_widget_classes import Error_Window
+from src.ui.custom_widget_classes import Error_Window, Message_Window
 
 class Logic():
     def __init__(self, root, main_login_frame, call_display, login_user, login_pass, login_button, show_login_password,
@@ -73,7 +73,8 @@ class Logic():
                 Error_Window(message)
                 return
 
-            helper.write_encrypt_file(filepath, Profile(user, password), password)
+            if helper.write_encrypt_file(filepath, Profile(user, password), password):
+                Message_Window("Account \"" + user + "\" was created. You can now log in under Existing User.", title="MPM Account Created")
 
     def show_password(self,button, entry):
         if entry.get() == "(Password)":
