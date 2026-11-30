@@ -249,6 +249,11 @@ class Logic:
         
         new_pass_entry = tk.Entry(new_password_window, font=('Calibri 16'), justify=tk.LEFT, bd=2)
         helper.entry_QOF(new_pass_entry, change_password_window, "(New Password)")
+        # hide what is typed, but keep the placeholder readable
+        def mask_password(event):
+            new_pass_entry.config(show="" if new_pass_entry.get() == "(New Password)" else "*")
+        new_pass_entry.bind("<FocusIn>", mask_password, add='+')
+        new_pass_entry.bind("<FocusOut>", mask_password, add='+')
         new_pass_entry.grid(row=0, column=0, sticky='NEWS',padx=5,pady=30)
             
         edit_button = tk.Button(new_password_window, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text='Edit', command=change_password_window, width=7)
