@@ -16,8 +16,8 @@ MPM (MyPasswordManager) is a password manager with a built in password generator
 ## Running the App
 
 1. Run the MPM.exe file
-2. Create a New User profile which is stored under the profiles directory and is named (username).enc this file is case sensitive.
-   - The program accesses the user file under the profiles directory, so please do not rename the directory or change the file type from .enc or you will not be able to access your list of credentials.
+2. Create a New User profile which is stored in the Profiles folder next to the app (created automatically the first time MPM runs) and is named (username).enc.
+   - The program accesses the user file in the Profiles folder, so please do not rename the directory or change the file type from .enc or you will not be able to access your list of credentials.
    - If the .enc file is renamed then to access said profile again you would need to use the new file's name as the username with the associated password.
 3. Once the profile is created, log in under existing user and you can start adding/managing passwords for your different accounts.
 4. Each profile is unique and another profile with the same name cannot be made. An error will be thrown and the profile will not be created.
@@ -87,7 +87,7 @@ MPM (MyPasswordManager) is a password manager with a built in password generator
 
   - A user is also able to backup via Google drive by selecting **Menu > Backup > Google Drive** after logging in. The internet browser will be opened for the user to login to their google drive account. Once authentication is complete, the user will be able to upload their back up profiles.
 
-  - To use a backup file simply place any backup files into the profile directories and you can login to them using the file name without the extension as the username and the password associated with the backup file.
+  - To use a backup file simply place any backup files into the Profiles folder and you can login to them using the file name without the extension as the username and the password associated with the backup file.
 
   - If the user prefers to sever the current link to their google drive, either for security reasons or to link with a different google account, they can select **Menu > Backup > Google Drive Reset**.
 
