@@ -114,7 +114,9 @@ class Autocomplete_Combobox(ttk.Combobox):
         self['values'] = self.completion_list
 
     def on_keyrelease(self, event):
-        if event.keysym in ("BackSpace", "Left", "Right", "Up", "Down", "Shift_L", "Control_L", "Tab_L"):
+        # keys that delete or move the cursor should not trigger autocomplete, or the deleted text comes straight back
+        if event.keysym in ("BackSpace", "Delete", "Left", "Right", "Up", "Down", "Home", "End", "Tab",
+                            "Shift_L", "Shift_R", "Control_L", "Control_R", "Alt_L", "Alt_R", "Escape"):
             return
         
         text = self.get()
