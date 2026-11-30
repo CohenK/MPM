@@ -5,7 +5,7 @@ from src.utils.google_drive_util import GoogleDriveClient
 import pyperclip
 from src.classes import Profile
 import os
-from src.ui.custom_widget_classes import Popup, Error_Window, Confirmation_Window, Help_Window
+from src.ui.custom_widget_classes import Popup, Error_Window, Confirmation_Window, Help_Window, Message_Window
 from src.ui import colors
 
 class Logic:
@@ -223,15 +223,20 @@ class Logic:
         new_password_window.columnconfigure(1, weight=1)
 
         def change_password_window():
-            dialog = Confirmation_Window(self.root, 'Are you sure you want to make this change?')
-            self.root.wait_window(dialog)
+            # Confirmation_Window already waits until it is closed, so its result is ready here
+            dialog = Confirmation_Window(new_password_window, 'Are you sure you want to make this change?')
             if dialog.result.get():
                 password = new_pass_entry.get().strip()
                 if password != '(New Password)' and password != '':
+                    old_password = self.profile.get_password()
                     self.profile.set_password(password)
                     filepath = helper.profile_path(self.profile.get_user())
-                    helper.write_encrypt_file(filepath, self.profile, password)
-                    new_password_window.destroy() 
+                    if helper.write_encrypt_file(filepath, self.profile, password):
+                        new_password_window.destroy()
+                        Message_Window("Your password has been changed.", title="MPM")
+                    else:
+                        # keep the password that still opens the file on disk
+                        self.profile.set_password(old_password)
                 else:
                     Error_Window("Password cannot be empty.")
         
@@ -249,7 +254,6 @@ class Logic:
                 new_password_window.focus_set()
     
         new_password_window.bind("<Button-1>", focusRoot)
-        new_password_window.mainloop()
 
     def change_username(self):
         new_user_window = tk.Toplevel(padx=5, pady=7)
@@ -264,8 +268,8 @@ class Logic:
         new_user_window.columnconfigure(1, weight=1)
 
         def change_username_window():
-            dialog = Confirmation_Window(self.root, 'Are you sure you want to make this change?')
-            self.root.wait_window(dialog)
+            # Confirmation_Window already waits until it is closed, so its result is ready here
+            dialog = Confirmation_Window(new_user_window, 'Are you sure you want to make this change?')
             if dialog.result.get():
                 user = new_pass_entry.get().strip()
                 if user == '(New Username)' or user == '':
@@ -279,8 +283,9 @@ class Logic:
                     new = helper.profile_path(user)
                     self.profile.set_user(user)
                     os.rename(old, new)
-                    helper.write_encrypt_file(new, self.profile, self.profile.get_password())
-                    new_user_window.destroy() 
+                    if helper.write_encrypt_file(new, self.profile, self.profile.get_password()):
+                        new_user_window.destroy()
+                        Message_Window("Your username has been changed to " + user + ".", title="MPM")
         
         new_pass_entry = tk.Entry(new_user_window, font=('Calibri 16'), justify=tk.LEFT, bd=2)
         helper.entry_QOF(new_pass_entry, change_username_window, "(New Username)")
@@ -296,7 +301,6 @@ class Logic:
                 new_user_window.focus_set()
     
         new_user_window.bind("<Button-1>", focusRoot)
-        new_user_window.mainloop()
 
     def local_backup(self):
         profile_dir = helper.resource_path('profiles/')
