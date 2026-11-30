@@ -82,45 +82,45 @@ def generate_pass(numLower, numUpper, numNumber, numSpecial, newPass, screen_wid
         entry.delete(0,END)
         entry.insert(0,message)
 
-    if numLower.get() == 'lower':
+    if numLower.get() == '(lower)':
         pass
     else:
         if numLower.get().strip().isdigit():
             lower = int(numLower.get())
-            reset_entry(numLower,'lower')
+            reset_entry(numLower,'(lower)')
         else:
             Error_Window("One or more inputs are not positive integers.")
-            reset_entry(numLower,'lower')
+            reset_entry(numLower,'(lower)')
             return
-    if numUpper.get() == 'upper':
+    if numUpper.get() == '(upper)':
         pass
     else:
         if numUpper.get().strip().isdigit():
             upper = int(numUpper.get())
-            reset_entry(numUpper,'upper')
+            reset_entry(numUpper,'(upper)')
         else:
             Error_Window("One or more inputs are not positive integers.")
-            reset_entry(numUpper,'upper')
+            reset_entry(numUpper,'(upper)')
             return
-    if numNumber.get() == 'number':
+    if numNumber.get() == '(number)':
         pass
     else:
         if numNumber.get().strip().isdigit():
             num = int(numNumber.get())
-            reset_entry(numNumber,'number')
+            reset_entry(numNumber,'(number)')
         else:
             Error_Window("One or more inputs are not positive integers.")
-            reset_entry(numNumber,'number')
+            reset_entry(numNumber,'(number)')
             return
-    if numSpecial.get() == 'special':
+    if numSpecial.get() == '(special)':
         pass
     else:
         if numSpecial.get().strip().isdigit():
             special = int(numSpecial.get())
-            reset_entry(numSpecial,'special')
+            reset_entry(numSpecial,'(special)')
         else:
             Error_Window("One or more inputs are not positive integers.")
-            reset_entry(numSpecial,'special')
+            reset_entry(numSpecial,'(special)')
             return
     generatedPassword = generate_password(lower, upper, num, special)
     newPass.delete(0, END)
