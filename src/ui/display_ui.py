@@ -136,13 +136,19 @@ class Display:
         self.commands = tk.LabelFrame(self.display_frame, text="Commands", padx=10, pady=10, bd=3, bg=self.primary_color)
         self.commands.configure(font=("Calibri", 14, "bold"),foreground=self.thirtiary_light)
         self.commands.grid(row=2, column=0, sticky='NSEW', padx=10, pady=5)
-        self.commands.grid_rowconfigure(0, weight=1)
+        self.commands.grid_rowconfigure(0, weight=0)
         self.commands.grid_rowconfigure(1, weight=1)
+        self.commands.grid_rowconfigure(2, weight=1)
         self.commands.grid_columnconfigure(0, weight=3)
         self.commands.grid_columnconfigure(1, weight=3)
         self.commands.grid_columnconfigure(2, weight=3)
         self.commands.grid_columnconfigure(3, weight=3)
         self.commands.grid_columnconfigure(4, weight=1)
+
+        # labels above each input so it is clear which field is which
+        for column, text in enumerate(("Website", "Email", "Username", "Password")):
+            label = tk.Label(self.commands, text=text, font=("Calibri", 12, "bold"), bg=self.primary_color, fg=self.thirtiary_light, anchor=tk.W)
+            label.grid(row=0, column=column, sticky='NSEW', padx=5)
 
         self.current_site = tk.Entry(self.commands, font=('Calibri 16'), justify=tk.LEFT,bd=2)
         self.current_email = cw.Autocomplete_Combobox(self.commands, font=('Calibri 16'), justify=tk.LEFT)
@@ -155,14 +161,14 @@ class Display:
         self.add_button = tk.Button(self.commands, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='ADD', command=self.add_record, width=12, height=1)
     
         
-        self.current_site.grid(row=0, column=0, sticky='NSEW', padx=5, pady=5)
-        self.current_email.grid(row=0, column=1, sticky='NSEW', padx=5, pady=5)
-        self.current_user.grid(row=0, column=2, sticky='NSEW', padx=5, pady=5)
-        self.current_pass.grid(row=0, column=3, sticky='NSEW', padx=5, pady=5)
-        self.clear_button.grid(row=0, column=4, sticky='NSEW', padx=5, pady=5)
-        self.edit_button.grid(row=1, column=0, sticky='NSEW', padx=5, pady=5)
-        self.delete_button.grid(row=1, column=1, sticky='NSEW', padx=5, pady=5)
-        self.add_button.grid(row=1, column=2, sticky='NSEW', padx=5, pady=5)
+        self.current_site.grid(row=1, column=0, sticky='NSEW', padx=5, pady=5)
+        self.current_email.grid(row=1, column=1, sticky='NSEW', padx=5, pady=5)
+        self.current_user.grid(row=1, column=2, sticky='NSEW', padx=5, pady=5)
+        self.current_pass.grid(row=1, column=3, sticky='NSEW', padx=5, pady=5)
+        self.clear_button.grid(row=1, column=4, sticky='NSEW', padx=5, pady=5)
+        self.edit_button.grid(row=2, column=0, sticky='NSEW', padx=5, pady=5)
+        self.delete_button.grid(row=2, column=1, sticky='NSEW', padx=5, pady=5)
+        self.add_button.grid(row=2, column=2, sticky='NSEW', padx=5, pady=5)
         # assigning all emails and usernames to their comboboxes for autofill
         self.current_email.set_list(self.emails)
         self.current_email.bind("<Control-a>", select_all)
