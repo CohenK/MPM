@@ -239,7 +239,7 @@ class Logic:
         helper.entry_QOF(new_pass_entry, change_password_window, "(New Password)")
         new_pass_entry.grid(row=0, column=0, sticky='NEWS',padx=5,pady=30)
             
-        edit_button = tk.Button(new_password_window, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='Edit', command=change_password_window, width=7)
+        edit_button = tk.Button(new_password_window, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text='Edit', command=change_password_window, width=7)
         edit_button.grid(row=0, column=1, sticky='NEWS',padx=5,pady=30)
 
         def focusRoot(event):
@@ -286,7 +286,7 @@ class Logic:
         helper.entry_QOF(new_pass_entry, change_username_window, "(New Username)")
         new_pass_entry.grid(row=0, column=0, sticky='NEWS',padx=5,pady=30)
             
-        edit_button = tk.Button(new_user_window, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='Edit', command=change_username_window, width=7)
+        edit_button = tk.Button(new_user_window, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text='Edit', command=change_username_window, width=7)
         edit_button.grid(row=0, column=1, sticky='NEWS',padx=5,pady=30)
 
         def focusRoot(event):
@@ -348,7 +348,7 @@ class Logic:
                    "You can also type in a brand new site, email and/or username, and password and use the \"add\" button to add a brand new record. \n" +
                    "Right click a row to copy its password, or double click a row to copy its username.")
         tk.Label(help, text=message, bg=colors.popup_background, fg=colors.text).grid(row=0, column=0)
-        tk.Button(help, text="OK", font=['Calibri','12'], bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
+        tk.Button(help, text="OK", font=['Calibri','12'], bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text,command=lambda event: help.destroy()).grid(row=1, column=0)
     
     def password_help(self):
         help = tk.Toplevel()
@@ -372,7 +372,7 @@ class Logic:
                    "If no input is present the generator will randomly generate a password that \n" + 
                    "is 8-15 characters long and include at least 1 of each type of character.")
         tk.Label(help, text=message, bg=colors.popup_background, fg=colors.text).grid(row=0, column=0)
-        tk.Button(help, text="OK", font=['Calibri','12'], bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
+        tk.Button(help, text="OK", font=['Calibri','12'], bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text,command=lambda event: help.destroy()).grid(row=1, column=0)
     
     def other_help(self):
         help = tk.Toplevel()
@@ -388,7 +388,7 @@ class Logic:
                    "please visit https://github.com/CohenK/PassMan for a more detailed explanation guide on how \n" + 
                    "to use this application or email the developer at kangcohen@gmail.com, thank you for using MPM.")
         tk.Label(help, text=message, bg=colors.popup_background, fg=colors.text).grid(row=0, column=0)
-        tk.Button(help, text="OK", font=['Calibri','12'], bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
+        tk.Button(help, text="OK", font=['Calibri','12'], bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text,command=lambda event: help.destroy()).grid(row=1, column=0)
 
     def run(self):
         self.root.mainloop()

@@ -62,7 +62,10 @@ class Display:
         #setting up the styles for treeview
         self.style = ttk.Style()
         self.style.theme_use("default")
-        self.style.configure('Treeview.Heading', background=colors.heading, padding=(0,5))
+        self.style.configure('Treeview.Heading', background=colors.heading, foreground=colors.text, padding=(0,5))
+        self.style.map('Treeview.Heading', background=[('active', colors.selected)])
+        self.style.configure('TCombobox', fieldbackground=colors.input_background, foreground=colors.input_text, background=colors.heading, arrowcolor=colors.text, insertcolor=colors.input_text)
+        self.style.map('TCombobox', fieldbackground=[('readonly', colors.input_background)], selectbackground=[('focus', colors.selected)], selectforeground=[('focus', colors.text)])
         self.style.configure('Treeview', font=('Calibri 13'), rowheight=30, background=colors.panel, foreground = colors.text, activeforeground=colors.text, fieldbackground = colors.panel)
         self.style.map("Treeview", background=[('selected', colors.selected)])
 
@@ -80,7 +83,7 @@ class Display:
         self.content.grid(row=0, column=0, sticky='NSEW' ,padx=10, pady=10)
         self.content.parent = self.display_frame
 
-        self.scroll = tk.Scrollbar(self.content, orient=tk.VERTICAL, highlightcolor='black', activebackground='black', bg='grey', troughcolor='#8c94a3')
+        self.scroll = tk.Scrollbar(self.content, orient=tk.VERTICAL, highlightcolor=colors.border, activebackground=colors.selected, bg=colors.heading, troughcolor=colors.panel)
         self.tree = cw.Custom_Treeview(self.content, yscrollcommand=self.scroll.set, selectmode="browse")    
         
         self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=1)
@@ -110,8 +113,8 @@ class Display:
         self.look_up.grid_columnconfigure(2, weight=1)
 
         self.search_entry = tk.Entry(self.look_up, font=('Calibri 16'), justify=tk.LEFT,bd=2)
-        self.search_button = tk.Button(self.look_up, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='SEARCH', width=12, command=self.query)
-        self.back_button = tk.Button(self.look_up, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='BACK', width=12, command=self.display_current_records)
+        self.search_button = tk.Button(self.look_up, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text='SEARCH', width=12, command=self.query)
+        self.back_button = tk.Button(self.look_up, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text='BACK', width=12, command=self.display_current_records)
         
         self.search_entry.grid(row=0,column=0,sticky='NSEW', padx=5)
         helper.entry_QOF(self.search_entry, self.query, '(username or email)')
@@ -141,11 +144,11 @@ class Display:
         self.current_email = cw.Autocomplete_Combobox(self.commands, font=('Calibri 16'), justify=tk.LEFT)
         self.current_user = cw.Autocomplete_Combobox(self.commands, font=('Calibri 16'), justify=tk.LEFT)
         self.current_pass = tk.Entry(self.commands, font=('Calibri 16'), justify=tk.LEFT,bd=2)
-        self.clear_button = tk.Button(self.commands, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='CLEAR', command=self.clear_current_selected, width=12, height=1)
+        self.clear_button = tk.Button(self.commands, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text='CLEAR', command=self.clear_current_selected, width=12, height=1)
         
-        self.edit_button = tk.Button(self.commands, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='EDIT', command=self.edit_account, width=12, height=1)
-        self.delete_button = tk.Button(self.commands, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='DELETE', command=self.delete_record, width=12, height=1)
-        self.add_button = tk.Button(self.commands, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='ADD', command=self.add_record, width=12, height=1)
+        self.edit_button = tk.Button(self.commands, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text='EDIT', command=self.edit_account, width=12, height=1)
+        self.delete_button = tk.Button(self.commands, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text='DELETE', command=self.delete_record, width=12, height=1)
+        self.add_button = tk.Button(self.commands, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text='ADD', command=self.add_record, width=12, height=1)
     
         
         self.current_site.grid(row=1, column=0, sticky='NSEW', padx=5, pady=5)
@@ -194,7 +197,7 @@ class Display:
         self.upper_chars = tk.Entry(self.password_generator, font=('Calibri','16'), justify=tk.LEFT,bd=2)
         self.num_chars = tk.Entry(self.password_generator, font=('Calibri','16'), justify=tk.LEFT,bd=2)
         self.special_chars = tk.Entry(self.password_generator, font=('Calibri','16'), justify=tk.LEFT,bd=2)
-        self.generate_button = tk.Button(self.password_generator, bg=colors.accent, fg='black', activebackground=colors.accent_active, activeforeground='black', text='GENERATE', width=12, command=self.password_generation)
+        self.generate_button = tk.Button(self.password_generator, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text='GENERATE', width=12, command=self.password_generation)
         self.new_password = tk.Entry(self.password_generator, font=('Calibri','16'), justify=tk.LEFT,bd=2)
 
         self.lower_chars.grid(row=0, column=0, sticky='NSEW', padx=5, pady=5)
