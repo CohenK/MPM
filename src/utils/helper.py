@@ -73,7 +73,17 @@ def generate_password(lower, upper, numbers, special):
     secrets.SystemRandom().shuffle(password_chars)
     return ''.join(password_chars)
 
+MAX_GENERATED_LENGTH = 128
+
 def generate_pass(numLower, numUpper, numNumber, numSpecial, newPass, screen_width, screen_height):
+    too_long_message = ("MPM does not support generating passwords longer than " + str(MAX_GENERATED_LENGTH) +
+                        " characters. Please enter smaller numbers.")
+    # check the size before converting, very long numbers would freeze the app while building the password
+    for entry in (numLower, numUpper, numNumber, numSpecial):
+        text = entry.get().strip()
+        if text.isdigit() and len(text) > len(str(MAX_GENERATED_LENGTH)):
+            Error_Window(too_long_message)
+            return
     lower = 0
     upper = 0
     num = 0
@@ -122,6 +132,9 @@ def generate_pass(numLower, numUpper, numNumber, numSpecial, newPass, screen_wid
             Error_Window("One or more inputs are not positive integers.")
             reset_entry(numSpecial,'(special)')
             return
+    if lower + upper + num + special > MAX_GENERATED_LENGTH:
+        Error_Window(too_long_message)
+        return
     generatedPassword = generate_password(lower, upper, num, special)
     newPass.delete(0, END)
     newPass.insert(0, generatedPassword)

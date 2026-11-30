@@ -382,7 +382,7 @@ class Logic:
                    "For example, entering 1, 2, 3 and 4 gives a password with 1 lower case letter, 2 upper case letters, " +
                    "3 numbers and 4 special characters.\n\n" +
                    "If all four boxes are left empty, the generator creates a password 8-15 characters long " +
-                   "with at least one of each type of character.")
+                   "with at least one of each type of character. Generated passwords can be up to 128 characters long.")
         Help_Window("Password Generator", message)
     
     def other_help(self):

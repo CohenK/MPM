@@ -179,7 +179,7 @@ class Display:
                           "(number): digits 0-9\n"
                           "(special): symbols " + string.punctuation + "\n\n"
                           "Leave a box empty to leave that kind out. Leave all four empty for a random password "
-                          "8-15 characters long with at least one of each kind.\n"
+                          "8-15 characters long with at least one of each kind. Passwords can be up to 128 characters long.\n"
                           "The generated password is also copied to your clipboard.")
         self.generator_help_icon = cw.Help_Icon(self.generator_header, generator_help)
         self.generator_help_icon.pack(side=tk.LEFT, padx=(6, 0))
