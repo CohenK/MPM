@@ -169,6 +169,10 @@ class Display:
         self.edit_button.grid(row=2, column=0, sticky='NSEW', padx=5, pady=5)
         self.delete_button.grid(row=2, column=1, sticky='NSEW', padx=5, pady=5)
         self.add_button.grid(row=2, column=2, sticky='NSEW', padx=5, pady=5)
+        helper.add_placeholder(self.current_site, '(website)')
+        helper.add_placeholder(self.current_email, '(email)')
+        helper.add_placeholder(self.current_user, '(username)')
+        helper.add_placeholder(self.current_pass, '(password)')
         # assigning all emails and usernames to their comboboxes for autofill
         self.current_email.set_list(self.emails)
         self.current_email.bind("<Control-a>", select_all)

@@ -20,6 +20,34 @@ def entry_QOF(input, executed_function, message):
     input.bind("<FocusOut>", unfocused_entry)
     input.bind("<FocusIn>", clear_entry)
     input.bind("<Return>", entry_enter)
+
+def add_placeholder(entry, message):
+    '''Shows message in an empty entry until it gets focus. Use get_entry_value and set_entry_value
+    so the placeholder is never mistaken for real input.'''
+    entry.placeholder = message
+    def clear_placeholder(event):
+        if entry.get() == message:
+            entry.delete(0, END)
+    def restore_placeholder(event):
+        if entry.get() == "":
+            entry.insert(0, message)
+    entry.bind("<FocusIn>", clear_placeholder, add='+')
+    entry.bind("<FocusOut>", restore_placeholder, add='+')
+    entry.insert(0, message)
+
+def get_entry_value(entry) -> str:
+    value = entry.get().strip()
+    if value == getattr(entry, 'placeholder', None):
+        return ''
+    return value
+
+def set_entry_value(entry, value=''):
+    '''Replaces the entry's text, putting the placeholder back when value is empty and the entry is not focused.'''
+    entry.delete(0, END)
+    if value != '':
+        entry.insert(0, value)
+    elif hasattr(entry, 'placeholder') and entry.focus_get() != entry:
+        entry.insert(0, entry.placeholder)
     
 def generate_password(lower, upper, numbers, special):
     lower_chars = string.ascii_lowercase

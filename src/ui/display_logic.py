@@ -57,14 +57,14 @@ class Logic:
         self.insert_records(self.profile.get_records())
 
     def get_current_fields(self):
-        return (self.current_site.get().strip(), self.current_email.get().strip(),
-                self.current_user.get().strip(), self.current_pass.get().strip())
+        return (helper.get_entry_value(self.current_site), helper.get_entry_value(self.current_email),
+                helper.get_entry_value(self.current_user), helper.get_entry_value(self.current_pass))
 
     def set_current_fields(self, site, email, username, password):
-        self.current_site.insert(0, site)
-        self.current_email.insert(0, email)
-        self.current_user.insert(0, username)
-        self.current_pass.insert(0, password)
+        helper.set_entry_value(self.current_site, site)
+        helper.set_entry_value(self.current_email, email)
+        helper.set_entry_value(self.current_user, username)
+        helper.set_entry_value(self.current_pass, password)
 
     def missing_fields(self, site, email, username, password):
         # a record needs a site, a password and at least one of an email or a username
@@ -94,10 +94,7 @@ class Logic:
             if error:
                 Error_Window(error)
                 return 
-            self.current_site.delete(0, tk.END)
-            self.current_email.delete(0, tk.END)
-            self.current_user.delete(0, tk.END)
-            self.current_pass.delete(0, tk.END)
+            self.set_current_fields('', '', '', '')
 
             if self.profile.add_record(site, email, user, password):
                 self.display_current_records()
@@ -122,10 +119,7 @@ class Logic:
             self.set_current_fields(*record)
             
     def clear_current_selected(self):
-        self.current_site.delete(0, tk.END)
-        self.current_email.delete(0, tk.END)
-        self.current_user.delete(0, tk.END)
-        self.current_pass.delete(0, tk.END)
+        self.set_current_fields('', '', '', '')
         self.prev = None
         self.tree.selection_remove(self.tree.selection())
     
@@ -191,10 +185,7 @@ class Logic:
 
     def delete_record(self):
         site, email, username, password = self.get_current_fields()
-        self.current_site.delete(0,tk.END)
-        self.current_email.delete(0,tk.END)
-        self.current_user.delete(0,tk.END)
-        self.current_pass.delete(0,tk.END)
+        self.set_current_fields('', '', '', '')
 
         if self.missing_fields(site, email, username, password):
             Error_Window("Incomplete record information.")

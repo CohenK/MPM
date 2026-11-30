@@ -72,8 +72,10 @@ class Autocomplete_Combobox(ttk.Combobox):
         self.hits = []
         self.hit_index = 0
         self.position = 0
-        self.bind('<KeyRelease>', self.on_keyrelease)
-        self.bind('<FocusOut>', self.focus_out)
+        if not getattr(self, 'bound', False):
+            self.bind('<KeyRelease>', self.on_keyrelease, add='+')
+            self.bind('<FocusOut>', self.focus_out, add='+')
+            self.bound = True
         self['values'] = self.completion_list
 
     def on_keyrelease(self, event):
