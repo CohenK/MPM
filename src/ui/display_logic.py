@@ -279,25 +279,42 @@ class Logic:
         new_user_window.columnconfigure(0, weight=1)
         new_user_window.columnconfigure(1, weight=1)
 
+        def username_problem(user):
+            '''Returns why the new username cannot be used, or None when it is fine.'''
+            if user == '(New Username)' or user == '':
+                return "Username cannot be empty."
+            if not helper.valid_username(user):
+                return ("The name \"" + user + "\" is invalid. Usernames cannot contain any of < > : \" / \\ | ? *, " +
+                        "start with '.', or end with '.' or a space.")
+            if user == self.profile.get_user():
+                return "\"" + user + "\" is already your username."
+            old = helper.profile_path(self.profile.get_user())
+            new = helper.profile_path(user)
+            # on Windows "cohen" and "Cohen" are the same file, so changing only the capitals is not a conflict
+            if os.path.exists(new) and not os.path.samefile(old, new):
+                return "The name \"" + user + "\" already exists. Please choose a different username."
+            return None
+
         def change_username_window():
+            user = new_pass_entry.get().strip()
+            problem = username_problem(user)
+            if problem:
+                # leave the current name unchanged and clear what was typed
+                Error_Window(problem)
+                new_pass_entry.delete(0, tk.END)
+                new_pass_entry.insert(0, '(New Username)')
+                new_user_window.focus_set()
+                return
             # Confirmation_Window already waits until it is closed, so its result is ready here
             dialog = Confirmation_Window(new_user_window, 'Are you sure you want to make this change?')
             if dialog.result.get():
-                user = new_pass_entry.get().strip()
-                if user == '(New Username)' or user == '':
-                    Error_Window("Username cannot be empty.")
-                elif not helper.valid_username(user):
-                    Error_Window("Usernames cannot contain any of < > : \" / \\ | ? *, start with '.', or end with '.' or a space.")
-                elif os.path.exists(helper.profile_path(user)):
-                    Error_Window("This user already exists.")
-                else:
-                    old = helper.profile_path(self.profile.get_user())
-                    new = helper.profile_path(user)
-                    self.profile.set_user(user)
-                    os.rename(old, new)
-                    if helper.write_encrypt_file(new, self.profile, self.profile.get_password()):
-                        new_user_window.destroy()
-                        Message_Window("Your username has been changed to " + user + ".", title="MPM")
+                old = helper.profile_path(self.profile.get_user())
+                new = helper.profile_path(user)
+                self.profile.set_user(user)
+                os.rename(old, new)
+                if helper.write_encrypt_file(new, self.profile, self.profile.get_password()):
+                    new_user_window.destroy()
+                    Message_Window("Your username has been changed to " + user + ".", title="MPM")
         
         new_pass_entry = tk.Entry(new_user_window, font=('Calibri 16'), justify=tk.LEFT, bd=2)
         helper.entry_QOF(new_pass_entry, change_username_window, "(New Username)")
