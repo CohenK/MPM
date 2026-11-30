@@ -84,11 +84,16 @@ class Help_Icon(tk.Canvas):
     '''A question mark in a circle that explains something in a tooltip when hovered.'''
     def __init__(self, parent, text, size=20, bg=primary_color, **kw):
         super().__init__(parent, width=size, height=size, bg=bg, highlightthickness=0, cursor='question_arrow', **kw)
-        self.circle = self.create_oval(1, 1, size - 1, size - 1, fill=thirtiary_light, outline=thirtiary_dark)
-        self.create_text(size / 2, size / 2, text="?", font=('Calibri', int(size * 0.55), 'bold'), fill='black')
+        # an outlined circle in the header color, it brightens while hovered
+        self.circle = self.create_oval(2, 2, size - 2, size - 2, outline=thirtiary_light, width=2)
+        self.mark = self.create_text(size / 2, size / 2, text="?", font=('Calibri', int(size * 0.55), 'bold'), fill=thirtiary_light)
         self.tooltip = Tooltip(self, text)
-        self.bind("<Enter>", lambda event: self.itemconfigure(self.circle, fill=thirtiary_color), add='+')
-        self.bind("<Leave>", lambda event: self.itemconfigure(self.circle, fill=thirtiary_light), add='+')
+        self.bind("<Enter>", lambda event: self.set_color('white'), add='+')
+        self.bind("<Leave>", lambda event: self.set_color(thirtiary_light), add='+')
+
+    def set_color(self, color):
+        self.itemconfigure(self.circle, outline=color)
+        self.itemconfigure(self.mark, fill=color)
 
 class Popup(tk.Toplevel):
     def __init__(self,parent:tk.Tk,notification, **kw):
