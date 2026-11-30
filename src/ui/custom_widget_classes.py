@@ -48,6 +48,48 @@ class Custom_Treeview(ttk.Treeview):
     def on_double_click(self, event):
         self.copy_cell(event, "User", "username")
 
+class Tooltip:
+    '''Shows a small window with text above a widget while the mouse is over it.'''
+    def __init__(self, widget, text):
+        self.widget = widget
+        self.text = text
+        self.window = None
+        self.widget.bind("<Enter>", self.show, add='+')
+        self.widget.bind("<Leave>", self.hide, add='+')
+
+    def show(self, event=None):
+        if self.window:
+            return
+        self.window = tk.Toplevel(self.widget)
+        self.window.overrideredirect(True)
+        self.window.config(background=secondary_dark)
+        label = tk.Label(self.window, text=self.text, font=['Calibri','11'], bg=primary_light, fg=secondary_dark, justify=tk.LEFT, padx=10, pady=8, wraplength=520)
+        label.pack(padx=1, pady=1)
+        self.window.update_idletasks()
+        # place the tooltip above the widget, kept inside the screen
+        width = self.window.winfo_width()
+        height = self.window.winfo_height()
+        x = min(self.widget.winfo_rootx(), self.widget.winfo_screenwidth() - width)
+        y = self.widget.winfo_rooty() - height - 5
+        if y < 0:
+            y = self.widget.winfo_rooty() + self.widget.winfo_height() + 5
+        self.window.geometry(f"+{max(x, 0)}+{y}")
+
+    def hide(self, event=None):
+        if self.window:
+            self.window.destroy()
+            self.window = None
+
+class Help_Icon(tk.Canvas):
+    '''A question mark in a circle that explains something in a tooltip when hovered.'''
+    def __init__(self, parent, text, size=20, bg=primary_color, **kw):
+        super().__init__(parent, width=size, height=size, bg=bg, highlightthickness=0, cursor='question_arrow', **kw)
+        self.circle = self.create_oval(1, 1, size - 1, size - 1, fill=thirtiary_light, outline=thirtiary_dark)
+        self.create_text(size / 2, size / 2, text="?", font=('Calibri', int(size * 0.55), 'bold'), fill='black')
+        self.tooltip = Tooltip(self, text)
+        self.bind("<Enter>", lambda event: self.itemconfigure(self.circle, fill=thirtiary_color), add='+')
+        self.bind("<Leave>", lambda event: self.itemconfigure(self.circle, fill=thirtiary_light), add='+')
+
 class Popup(tk.Toplevel):
     def __init__(self,parent:tk.Tk,notification, **kw):
         super().__init__(parent, **kw)

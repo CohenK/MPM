@@ -1,3 +1,4 @@
+import string
 import tkinter as tk
 from tkinter import ttk
 from src.utils import helper
@@ -180,8 +181,20 @@ class Display:
         self.current_user.bind("<Control-a>", select_all)
 
         #setting up password generator section
-        self.password_generator = tk.LabelFrame(self.display_frame, text="Password Generator", padx=10, pady=10, bd=3, bg=self.primary_color)
-        self.password_generator.configure(font=("Calibri", 14, "bold"),foreground=self.thirtiary_light)
+        # the header is a label plus a help icon, so it is passed to the LabelFrame as its labelwidget
+        self.generator_header = tk.Frame(self.display_frame, bg=self.primary_color)
+        tk.Label(self.generator_header, text="Password Generator", font=("Calibri", 14, "bold"), bg=self.primary_color, fg=self.thirtiary_light).pack(side=tk.LEFT)
+        generator_help = ("Type how many of each kind of character you want, then click GENERATE.\n\n"
+                          "(lower): lower case letters a-z\n"
+                          "(upper): upper case letters A-Z\n"
+                          "(number): digits 0-9\n"
+                          "(special): symbols " + string.punctuation + "\n\n"
+                          "Leave a box empty to leave that kind out. Leave all four empty for a random password "
+                          "8-15 characters long with at least one of each kind.\n"
+                          "The generated password is also copied to your clipboard.")
+        self.generator_help_icon = cw.Help_Icon(self.generator_header, generator_help)
+        self.generator_help_icon.pack(side=tk.LEFT, padx=(6, 0))
+        self.password_generator = tk.LabelFrame(self.display_frame, labelwidget=self.generator_header, padx=10, pady=10, bd=3, bg=self.primary_color)
         self.password_generator.grid(row=3, column=0, sticky='NSEW', padx=10, pady=5)
         self.password_generator.grid_rowconfigure(0, weight=1)
         self.password_generator.grid_columnconfigure(0, weight=5)
