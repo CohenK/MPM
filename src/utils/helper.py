@@ -155,6 +155,16 @@ def resource_path(file_name):
     full_path = path.join(application_path, file_name)
     return full_path
 
+def app_directory() -> str:
+    '''The folder the app runs from: the folder holding MPM.exe, or the project folder holding MPM.py.'''
+    if getattr(sys, 'frozen', False):
+        return path.dirname(sys.executable)
+    return path.dirname(path.dirname(path.dirname(path.realpath(__file__))))
+
+def profiles_directory() -> str:
+    '''Profiles are saved in a Profiles folder inside the app's own folder.'''
+    return path.join(app_directory(), "Profiles")
+
 def valid_username(user: str) -> bool:
     '''Profile names become file names, so only allow characters that cannot leave the profiles folder.'''
     forbidden = set('<>:"/\\|?*')
@@ -164,7 +174,7 @@ def valid_username(user: str) -> bool:
 def profile_path(user: str) -> str:
     if not valid_username(user):
         raise ValueError("Invalid profile name.")
-    return resource_path(str("../profiles/" + user + ".enc"))
+    return path.join(profiles_directory(), user + ".enc")
 
 def write_encrypt_file(file_path: str, profile, password: str) -> bool:
     try:

@@ -315,7 +315,7 @@ class Logic:
         new_user_window.bind("<Button-1>", focusRoot)
 
     def local_backup(self):
-        profile_dir = helper.resource_path('profiles/')
+        profile_dir = helper.profiles_directory()
         filepath = filedialog.asksaveasfilename(title="MPM Backup", initialdir=profile_dir, defaultextension=".enc")
         if filepath:
             helper.write_encrypt_file(filepath,self.profile,self.profile.get_password())
