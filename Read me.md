@@ -16,8 +16,8 @@ MPM (MyPasswordManager) is a password manager with a built in password generator
 ## Running the App
 
 1. Run the MPM.exe file
-2. Create a New User profile which is stored under the profiles directory and is named (username).enc this file is case sensitive.
-   - The program accesses the user file under the profiles directory, so please do not rename the directory or change the file type from .enc or you will not be able to access your list of credentials.
+2. Create a New User profile which is stored in the profiles folder next to the app (created automatically the first time MPM runs) and is named (username).enc.
+   - The program accesses the user file in the profiles folder, so please do not rename the directory or change the file type from .enc or you will not be able to access your list of credentials.
    - If the .enc file is renamed then to access said profile again you would need to use the new file's name as the username with the associated password.
 3. Once the profile is created, log in under existing user and you can start adding/managing passwords for your different accounts.
 4. Each profile is unique and another profile with the same name cannot be made. An error will be thrown and the profile will not be created.
@@ -53,13 +53,18 @@ MPM (MyPasswordManager) is a password manager with a built in password generator
 
 - Search functionality
 
-  - If you wish to search for a specific username you may have used in the past with a site that was added to your profile, you can use the search area under the list of credentials and enter the username in question in input. Keep in mind that this search is case sensitive.
+  - If you wish to search for a specific username you may have used in the past with a site that was added to your profile, you can use the search area under the list of credentials and enter the username or email in question in the input. Keep in mind that this search is case sensitive.
   - There is no functionality to search via site name, but the credentials are sorted alphabetically by site name and then by username for the respective sites.
   - Once the you no longer wish to view the credentials with the given username you may click the back button to go back to view the entire list of credentials.
 
 - Clipboard functionality
 
-  - If you wuold like to copy the password for a specific site to your clipboard, simply hover over the row that contains the password and right click or mouse button two. This will have the password for that site copied into your clipboard.
+  - If you would like to copy the password for a specific site to your clipboard, simply hover over the row that contains the password and right click or mouse button two. This will have the password for that site copied into your clipboard.
+  - To copy the username of a record instead, double click its row.
+
+- Records
+
+  - Each record stores a site, an email, a username and a password. A record needs a site, a password, and at least one of an email or a username.
 
 - Edit/Delete/Add functionality
 
@@ -82,11 +87,15 @@ MPM (MyPasswordManager) is a password manager with a built in password generator
 
   - A user is also able to backup via Google drive by selecting **Menu > Backup > Google Drive** after logging in. The internet browser will be opened for the user to login to their google drive account. Once authentication is complete, the user will be able to upload their back up profiles.
 
-  - To use a backup file simply place any backup files into the profile directories and you can login to them using the file name without the extension as the username and the password associated with the backup file.
+  - To use a backup file simply place any backup files into the profiles folder and you can login to them using the file name without the extension as the username and the password associated with the backup file.
 
   - If the user prefers to sever the current link to their google drive, either for security reasons or to link with a different google account, they can select **Menu > Backup > Google Drive Reset**.
 
 ## Notes
+
+- Security: each profile is encrypted with AES-256-GCM using a key derived from your profile password (PBKDF2-HMAC-SHA256, 600,000 iterations, random salt per save). The password itself is never stored, and decrypted data only ever exists in memory. Any change to the file is detected and the profile will refuse to open rather than load altered data.
+- Profiles saved by older versions of MPM are converted to the new format the first time you log in. The original file is kept next to it as (username).enc.v1.bak, which you can delete once you have confirmed everything looks right.
+- To convert several old profiles at once without logging in to each one, run `python scripts/migrate_profiles.py <profiles folder>` from the project folder. It writes converted copies to a converted_profiles folder and leaves the originals untouched (use `--in-place` to convert them where they are).
 
 - The app saves your profile information on logout and on exit via the close button on the top right corner. However if any unexpected power outages or system error occurs, it does not save in these situations. With this in mind please if there are large amounts of new entries or edits please save your profile periodically via **Settings > Save**.
 

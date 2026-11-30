@@ -1,18 +1,18 @@
 import tkinter as tk
 from tkinter import filedialog
-from typing import OrderedDict
 from src.utils import helper
 from src.utils.google_drive_util import GoogleDriveClient
 import pyperclip
 from src.classes import Profile
 import os
-from src.ui.custom_widget_classes import Popup, Error_Window, Confirmation_Window
+from src.ui.custom_widget_classes import Popup, Error_Window, Confirmation_Window, Help_Window, Message_Window
+from src.ui import colors
 
 class Logic:
     def __init__(self, root:tk.Tk, display_frame, menu_bar, tree,search_entry,search_button,back_button,
-                current_site, current_user, current_pass, clear_button,edit_button,delete_button,add_button,
+                current_site, current_email, current_user, current_pass, clear_button,edit_button,delete_button,add_button,
                 lower_chars,upper_chars,num_chars,special_chars,generate_button,new_password,
-                callback, profile: Profile, accounts, sorted_dict, prev, screen_width, screen_height):
+                callback, profile: Profile, prev, screen_width, screen_height):
     
         self.root = root
         self.display_frame = display_frame
@@ -22,6 +22,7 @@ class Logic:
         self.search_button = search_button
         self.back_button = back_button
         self.current_site = current_site
+        self.current_email = current_email
         self.current_user = current_user
         self.current_pass = current_pass
         self.clear_button = clear_button
@@ -36,66 +37,56 @@ class Logic:
         self.new_password = new_password
         self.callback = callback
         self.profile = profile
-        self.accounts = accounts
-        self.sorted_dict = sorted_dict
         self.prev = prev
         self.screen_width = screen_width
         self.screen_height = screen_height
-        self.primary_color = '#226666'
-        self.primary_lighter = "#407F7F"
-        self.primary_light = '#669999'
-        self.primary_darker = '#0D4D4D'
-        self.primary_dark = '#003333'
 
-        self.secondary_color = '#2E4172'
-        self.secondary_light = '#7887AB'
-        self.secondary_lighter = '#4F628E'
-        self.secondary_darker = '#162955'
-        self.secondary_dark = '#061539'
+        self.insert_records(self.profile.get_records())
 
-        self.thirtiary_color = '#AA6C39'
-        self.thirtiary_light = '#D49A6A'
-        self.thirtiary_dark = '#804515'
-        self.sort_dicts(self.accounts, self.sorted_dict)
-        self.insert_records(self.sorted_dict)
-        
-    def insert_records(self, data):
-        count=0
-        for site in data:
-            for credentials in data[site]:
-                self.tree.insert(parent='', index='end', iid=count, text='Parent', values=(site, credentials, data[site][credentials]))
-                count += 1
-    
-    def sort_dicts(self, data, result):
-        sorted_list = sorted(data.items())
-        for item in sorted_list:
-            temp = dict(item[1])
-            inner_sort = sorted(temp.items())
-            result[str(item[0])] = OrderedDict(inner_sort)
-    
+    def get_current_fields(self):
+        return (helper.get_entry_value(self.current_site), helper.get_entry_value(self.current_email),
+                helper.get_entry_value(self.current_user), helper.get_entry_value(self.current_pass))
+
+    def set_current_fields(self, site, email, username, password):
+        helper.set_entry_value(self.current_site, site)
+        helper.set_entry_value(self.current_email, email)
+        helper.set_entry_value(self.current_user, username)
+        helper.set_entry_value(self.current_pass, password)
+
+    def missing_fields(self, site, email, username, password):
+        # a record needs a site, a password and at least one of an email or a username
+        return site == '' or password == '' or (email == '' and username == '')
+
+    def record_error(self, site, email, username, password):
+        '''Returns the message to show when a record cannot be saved, or None when it is valid.'''
+        if email == '' and username == '':
+            return "Please fill in the email, the username, or both."
+        if site == '' or password == '':
+            return "Please fill in the website and the password."
+        return None
+
+    def refresh_autofill(self):
+        # get all emails and usernames again and refresh the comboboxes' lists for autofill
+        self.current_email.set_list(self.profile.get_emails())
+        self.current_user.set_list(self.profile.get_usernames())
+
     def display_current_records(self):
-        temp = OrderedDict()
-        accounts = self.profile.get_accounts()
-        self.sort_dicts(accounts, temp)
         self.destroy_all_records()
-        self.insert_records(temp)
+        self.insert_records(self.profile.get_records())
     
     def add_record(self):
-            site = self.current_site.get().strip()
-            user = self.current_user.get().strip()
-            password = self.current_pass.get().strip()
-            self.current_site.delete(0, tk.END)
-            self.current_user.delete(0, tk.END)
-            self.current_pass.delete(0, tk.END)
-
-            if site == '' or user == '' or password == '':
-                Error_Window("One or more fields is empty.")
+            site, email, user, password = self.get_current_fields()
+            # keep what was typed when something is missing so the user can fix it
+            error = self.record_error(site, email, user, password)
+            if error:
+                Error_Window(error)
                 return 
-            if self.profile.add_site(site, user, password):
+            self.set_current_fields('', '', '', '')
+
+            if self.profile.add_record(site, email, user, password):
                 self.display_current_records()
                 self.prev = None
-                # get all usernames again and refresh current_user's list for autofill
-                self.current_user.set_list(self.profile.get_usernames())
+                self.refresh_autofill()
             else:
                 Error_Window("Record already exists.")
 
@@ -108,19 +99,14 @@ class Logic:
         else:
             self.clear_current_selected()
             self.tree.focus(row)
-            record = self.tree.item(self.tree.focus())
-            site=record['values'][0]
-            username=record['values'][1]
-            password=record['values'][2]
+            # .set() keeps every cell as a string, .item()['values'] would turn values like "007" into the int 7
+            values = self.tree.set(row)
+            record = (values['Site'], values['Email'], values['User'], values['Password'])
             self.prev = record
-            self.current_site.insert(0, site)
-            self.current_user.insert(0, username)
-            self.current_pass.insert(0, password)
+            self.set_current_fields(*record)
             
     def clear_current_selected(self):
-        self.current_site.delete(0, tk.END)
-        self.current_user.delete(0, tk.END)
-        self.current_pass.delete(0, tk.END)
+        self.set_current_fields('', '', '', '')
         self.prev = None
         self.tree.selection_remove(self.tree.selection())
     
@@ -128,120 +114,112 @@ class Logic:
         if not self.prev:
             Error_Window("No record was selected.")
             return
-        prev_site=self.prev['values'][0]
-        prev_username=self.prev['values'][1]
-        prev_password=self.prev['values'][2]
-        site=self.current_site.get().strip()
-        username=self.current_user.get().strip()
-        password=self.current_pass.get().strip()
+        prev_site, prev_email, prev_username, prev_password = self.prev
+        site, email, username, password = self.get_current_fields()
 
-
-        if len(site) == 0 or len(username) == 0 or len(password)==0:
-            self.clear_current_selected()
-            self.current_site.insert(0,prev_site)
-            self.current_user.insert(0,prev_username)
-            self.current_pass.insert(0,prev_password)
-            Error_Window("Some fields are missing.")
+        # keep what was typed and the selected record when something is missing so the user can fix it
+        error = self.record_error(site, email, username, password)
+        if error:
+            Error_Window(error)
             return
         self.clear_current_selected()
 
         dialog = Confirmation_Window(self.root, 'Are you sure you want to make this change?')
         if dialog.result.get():
-            if site == prev_site and username == prev_username and password != prev_password:
-                self.profile.update_password(site,username,password)
+            if site == prev_site and email == prev_email and username == prev_username:
+                self.profile.update_password(site, email, username, password)
             else:
-                if self.profile.add_site(site, username, password):
-                    self.profile.delete_user(prev_site, prev_username)
+                if self.profile.add_record(site, email, username, password):
+                    self.profile.delete_record(prev_site, prev_email, prev_username)
                     self.prev = None
                 else:
-                    self.current_site.insert(0,prev_site)
-                    self.current_user.insert(0,prev_username)
-                    self.current_pass.insert(0,prev_password)
+                    self.set_current_fields(prev_site, prev_email, prev_username, prev_password)
                     Error_Window("Record already exists.")
             self.display_current_records()
+            self.refresh_autofill()
     
     def destroy_all_records(self):
         for row in self.tree.get_children():
                 self.tree.delete(row)
     
-    def insert_records(self, data):
+    def insert_records(self, records):
         count=0
-        for site in data:
-            for credentials in data[site]:
-                self.tree.insert(parent='', index='end', iid=count, text='Parent', values=(site, credentials, data[site][credentials]))
-                count += 1
+        for record in records:
+            self.tree.insert(parent='', index='end', iid=count, text='Parent', values=(record['site'], record['email'], record['username'], record['password']))
+            count += 1
     
     def query(self):
-        username = self.search_entry.get()
-        temp = OrderedDict()
-        results = self.profile.search_user(username)
+        term = self.search_entry.get()
+        results = self.profile.search(term)
         message = ""
-        if username == "(username)":
+        if term == "(username or email)":
             message = "Nothing entered"
             Error_Window(message)
             return
 
         if len(results) == 0:
-            if len(username)==0:
+            if len(term)==0:
                 message = "Nothing entered"
             else:
-                message = "No such username is in this database"
+                message = "No such username or email is in this database"
             Error_Window(message)    
             return
         self.search_entry.delete(0, tk.END)
-        self.search_entry.insert(0, "(username)")
+        self.search_entry.insert(0, "(username or email)")
         self.destroy_all_records()
-        self.sort_dicts(results, temp)
-        self.insert_records(temp)
+        self.insert_records(results)
         self.root.focus()
 
     def delete_record(self):
-        site=self.current_site.get().strip()
-        username=self.current_user.get().strip()
-        password = self.current_pass.get().strip()
-        self.current_site.delete(0,tk.END)
-        self.current_user.delete(0,tk.END)
-        self.current_pass.delete(0,tk.END)
+        site, email, username, password = self.get_current_fields()
+        self.set_current_fields('', '', '', '')
 
-        if not site or not username or not password:
+        if self.missing_fields(site, email, username, password):
             Error_Window("Incomplete record information.")
             return
         dialog = Confirmation_Window(self.root, 'Are you sure you want to make this change?')
         if dialog.result.get():
-            if self.profile.delete_user(site, username):
+            if self.profile.delete_record(site, email, username):
                 self.prev = None
                 self.display_current_records()
+                self.refresh_autofill()
             else:
                 Error_Window("No such record exists.")
 
     def copy_account_password(self):
-        record = self.tree.item(self.tree.focus())
         if len(self.tree.selection()) == 0:
             return
-        password = record['values'][2]
+        password = self.tree.set(self.tree.focus(), 'Password')
         pyperclip.copy(password)
     
+    def save_before_leaving(self, action):
+        '''Saves the profile, and if that fails asks before leaving so changes are not lost without warning.'''
+        if self.save_profile():
+            return True
+        dialog = Confirmation_Window(self.root, 'Your changes could not be saved. ' + action + ' anyway and lose them?')
+        return dialog.result.get()
+
     def user_logout(self):
-        self.root.config(menu=None)
+        if not self.save_before_leaving('Log out'):
+            return
+        self.root.config(menu='')
         self.menu_bar.destroy()
-        self.save_profile()
         self.display_frame.destroy()
-        print("logging out")
         self.callback()
 
     def save_profile(self):
-        filepath = helper.resource_path(str("../profiles/" + self.profile.get_user() + ".enc"))
+        filepath = helper.profile_path(self.profile.get_user())
         password = self.profile.get_password()
-        helper.write_encrypt_file(filepath, self.profile ,password)
+        return helper.write_encrypt_file(filepath, self.profile ,password)
     
     def exit_app(self):
-        print("exiting")
-        self.save_profile()
+        if not self.save_before_leaving('Exit'):
+            return
         self.root.destroy()
 
     def change_password(self):
         new_password_window = tk.Toplevel(padx=5, pady=7)
-        new_password_window.config(bg=self.primary_color)
+        new_password_window.config(bg=colors.background)
         new_password_window.geometry("550x150")
         new_password_window.minsize(550, 150)
         new_password_window.maxsize(550, 150)
@@ -252,23 +230,33 @@ class Logic:
         new_password_window.columnconfigure(1, weight=1)
 
         def change_password_window():
-            dialog = Confirmation_Window(self.root, 'Are you sure you want to make this change?')
-            self.root.wait_window(dialog)
+            # Confirmation_Window already waits until it is closed, so its result is ready here
+            dialog = Confirmation_Window(new_password_window, 'Are you sure you want to make this change?')
             if dialog.result.get():
                 password = new_pass_entry.get().strip()
-                if password != '(New Password)':
+                if password != '(New Password)' and password != '':
+                    old_password = self.profile.get_password()
                     self.profile.set_password(password)
-                    filepath = helper.resource_path(str("../profiles/" + self.profile.get_user() + ".enc"))
-                    helper.write_encrypt_file(filepath, self.profile, password)
-                    new_password_window.destroy() 
+                    filepath = helper.profile_path(self.profile.get_user())
+                    if helper.write_encrypt_file(filepath, self.profile, password):
+                        new_password_window.destroy()
+                        Message_Window("Your password has been changed.", title="MPM")
+                    else:
+                        # keep the password that still opens the file on disk
+                        self.profile.set_password(old_password)
                 else:
                     Error_Window("Password cannot be empty.")
         
         new_pass_entry = tk.Entry(new_password_window, font=('Calibri 16'), justify=tk.LEFT, bd=2)
         helper.entry_QOF(new_pass_entry, change_password_window, "(New Password)")
+        # hide what is typed, but keep the placeholder readable
+        def mask_password(event):
+            new_pass_entry.config(show="" if new_pass_entry.get() == "(New Password)" else "*")
+        new_pass_entry.bind("<FocusIn>", mask_password, add='+')
+        new_pass_entry.bind("<FocusOut>", mask_password, add='+')
         new_pass_entry.grid(row=0, column=0, sticky='NEWS',padx=5,pady=30)
             
-        edit_button = tk.Button(new_password_window, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='Edit', command=change_password_window, width=7)
+        edit_button = tk.Button(new_password_window, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text='Edit', command=change_password_window, width=7)
         edit_button.grid(row=0, column=1, sticky='NEWS',padx=5,pady=30)
 
         def focusRoot(event):
@@ -278,11 +266,10 @@ class Logic:
                 new_password_window.focus_set()
     
         new_password_window.bind("<Button-1>", focusRoot)
-        new_password_window.mainloop()
 
     def change_username(self):
         new_user_window = tk.Toplevel(padx=5, pady=7)
-        new_user_window.config(bg=self.primary_color)
+        new_user_window.config(bg=colors.background)
         new_user_window.geometry("550x150")
         new_user_window.minsize(550, 150)
         new_user_window.maxsize(550, 150)
@@ -292,26 +279,48 @@ class Logic:
         new_user_window.columnconfigure(0, weight=1)
         new_user_window.columnconfigure(1, weight=1)
 
+        def username_problem(user):
+            '''Returns why the new username cannot be used, or None when it is fine.'''
+            if user == '(New Username)' or user == '':
+                return "Username cannot be empty."
+            if not helper.valid_username(user):
+                return ("The name \"" + user + "\" is invalid. Usernames cannot contain any of < > : \" / \\ | ? *, " +
+                        "start with '.', or end with '.' or a space.")
+            if user == self.profile.get_user():
+                return "\"" + user + "\" is already your username."
+            old = helper.profile_path(self.profile.get_user())
+            new = helper.profile_path(user)
+            # on Windows "cohen" and "Cohen" are the same file, so changing only the capitals is not a conflict
+            if os.path.exists(new) and not os.path.samefile(old, new):
+                return "The name \"" + user + "\" already exists. Please choose a different username."
+            return None
+
         def change_username_window():
-            dialog = Confirmation_Window(self.root, 'Are you sure you want to make this change?')
-            self.root.wait_window(dialog)
+            user = new_pass_entry.get().strip()
+            problem = username_problem(user)
+            if problem:
+                # leave the current name unchanged and clear what was typed
+                Error_Window(problem)
+                new_pass_entry.delete(0, tk.END)
+                new_pass_entry.insert(0, '(New Username)')
+                new_user_window.focus_set()
+                return
+            # Confirmation_Window already waits until it is closed, so its result is ready here
+            dialog = Confirmation_Window(new_user_window, 'Are you sure you want to make this change?')
             if dialog.result.get():
-                user = new_pass_entry.get().strip()
-                if user != '(New Username)':
-                    old = helper.resource_path("../profiles/"+ self.profile.get_user() + ".enc")
-                    new = helper.resource_path("../profiles/"+ user + ".enc")
-                    self.profile.set_user(user)
-                    os.rename(old, new)
-                    helper.write_encrypt_file(new, self.profile, self.profile.get_password())
-                    new_user_window.destroy() 
-                else:
-                    Error_Window("Username cannot be empty.")
+                old = helper.profile_path(self.profile.get_user())
+                new = helper.profile_path(user)
+                self.profile.set_user(user)
+                os.rename(old, new)
+                if helper.write_encrypt_file(new, self.profile, self.profile.get_password()):
+                    new_user_window.destroy()
+                    Message_Window("Your username has been changed to " + user + ".", title="MPM")
         
         new_pass_entry = tk.Entry(new_user_window, font=('Calibri 16'), justify=tk.LEFT, bd=2)
         helper.entry_QOF(new_pass_entry, change_username_window, "(New Username)")
         new_pass_entry.grid(row=0, column=0, sticky='NEWS',padx=5,pady=30)
             
-        edit_button = tk.Button(new_user_window, bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black', text='Edit', command=change_username_window, width=7)
+        edit_button = tk.Button(new_user_window, bg=colors.accent, fg=colors.button_text, activebackground=colors.accent_active, activeforeground=colors.button_text, text='Edit', command=change_username_window, width=7)
         edit_button.grid(row=0, column=1, sticky='NEWS',padx=5,pady=30)
 
         def focusRoot(event):
@@ -321,10 +330,9 @@ class Logic:
                 new_user_window.focus_set()
     
         new_user_window.bind("<Button-1>", focusRoot)
-        new_user_window.mainloop()
 
     def local_backup(self):
-        profile_dir = helper.resource_path('profiles/')
+        profile_dir = helper.profiles_directory()
         filepath = filedialog.asksaveasfilename(title="MPM Backup", initialdir=profile_dir, defaultextension=".enc")
         if filepath:
             helper.write_encrypt_file(filepath,self.profile,self.profile.get_password())
@@ -333,7 +341,10 @@ class Logic:
         if not self.profile.get_drive():
             self.profile.set_drive(GoogleDriveClient())
 
-        filepath = helper.resource_path("../profiles/"+self.profile.get_user()+".enc")
+        # save first so the backup matches what is on screen
+        if not self.save_profile():
+            return None
+        filepath = helper.profile_path(self.profile.get_user())
         drive = self.profile.get_drive()
         file_id = drive.upload_file(root=self.root, file_path=filepath)
         return file_id
@@ -342,7 +353,7 @@ class Logic:
         if self.profile.get_drive():
             self.profile.set_drive(None)
         else:
-            Popup(self.root, "There is currently no Google Drive associated with this profile.", width=650)
+            Popup(self.root, "There is currently no Google Drive associated with this profile.")
 
     def determine_focus(self):
         try:
@@ -355,61 +366,30 @@ class Logic:
             print(error)
 
     def edit_help(self):
-        help = tk.Toplevel()
-        help.overrideredirect(True)
-        help.config(background=self.primary_light)
-        help.minsize(750,500)
-        help.maxsize(750,500)
-        helper.window_centering(help,500,75,help.winfo_screenwidth(),help.winfo_screenheight())
-        help.grid_rowconfigure(0, weight=1)
-        help.grid_rowconfigure(1,weight=1)
-        help.grid_columnconfigure(0, weight=1)
-        message = ("To edit your main account go to Settings > Edit Password or Settings > Edit Username, \n " +
-                   "To edit each individual username and/or site, please select them from the list and this will \n" + 
-                   "auto populate the commands section where you can make edits and/or deletion by clicking the respective buttons. \n" + 
-                   "You can also type in a brand new site, username and password and use the \"add\" button to add a brand new record.")
-        tk.Label(help, text=message, bg=self.primary_light, fg=self.secondary_dark).grid(row=0, column=0)
-        tk.Button(help, text="OK", font=['Calibri','12'], bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
+        message = ("To change the username or password you log in with, go to Settings > Change Username or Settings > Change Password.\n\n" +
+                   "To edit or delete a record, click it in the list. This fills in the Commands section, where you can change the " +
+                   "website, email, username and password and click EDIT, or click DELETE to remove it.\n\n" +
+                   "To add a new record, type a website, an email and/or a username, and a password, then click ADD. " +
+                   "A record needs either an email or a username, or both.\n\n" +
+                   "Right click a row to copy its password, or double click a row to copy its username.")
+        Help_Window("Editing an Account", message)
     
     def password_help(self):
-        help = tk.Toplevel()
-        help.overrideredirect(True)
-        help.config(background=self.primary_light)
-        help.minsize(750,500)
-        help.maxsize(750,500)
-        helper.window_centering(help,500,75,help.winfo_screenwidth(),help.winfo_screenheight())
-        help.grid_rowconfigure(0, weight=1)
-        help.grid_rowconfigure(1,weight=1)
-        help.grid_columnconfigure(0, weight=1)
-        message = ("Included in this application is a password generation feature located at the bottom, \n " +
-                   "passwords generated from this tool are cryptographically secure and automatically added \n" + 
-                   "to your clipboard, so you can just paste this into the password field in the above section \n" +
-                   "to use them. There are three optional fields in the password generation tool section labeled: \n" + 
-                   "lower, upper, number, and special. These corresponds to the number of these respective characters \n" + 
-                   "that you would like to include in the password that you generate. \n \n" + 
-                   "For example if at the time of the generate button being clicked there is a: \n" +
-                   " 1, 2, 3 and 4 in the respective fields, the generated password will have: \n" + 
-                   "1 lower case, 2 upper case, 3 numbers and 4 special characters. \n" +
-                   "If no input is present the generator will randomly generate a password that \n" + 
-                   "is 8-15 characters long and include at least 1 of each type of character.")
-        tk.Label(help, text=message, bg=self.primary_light, fg=self.secondary_dark).grid(row=0, column=0)
-        tk.Button(help, text="OK", font=['Calibri','12'], bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
+        message = ("The password generator at the bottom of the window creates cryptographically secure passwords. " +
+                   "Each generated password is also copied to your clipboard, so you can paste it straight into the password field.\n\n" +
+                   "The four optional boxes, (lower), (upper), (number) and (special), set how many lower case letters, upper case letters, " +
+                   "numbers and special characters the password should have.\n\n" +
+                   "For example, entering 1, 2, 3 and 4 gives a password with 1 lower case letter, 2 upper case letters, " +
+                   "3 numbers and 4 special characters.\n\n" +
+                   "If all four boxes are left empty, the generator creates a password 8-15 characters long " +
+                   "with at least one of each type of character. Generated passwords can be up to 128 characters long.")
+        Help_Window("Password Generator", message)
     
     def other_help(self):
-        help = tk.Toplevel()
-        help.overrideredirect(True)
-        help.config(background=self.primary_light)
-        help.minsize(750,500)
-        help.maxsize(750,500)
-        helper.window_centering(help,500,75,help.winfo_screenwidth(),help.winfo_screenheight())
-        help.grid_rowconfigure(0, weight=1)
-        help.grid_rowconfigure(1,weight=1)
-        help.grid_columnconfigure(0, weight=1)
-        message = ("If there are any other questions that have not been answered in the other help sections \n" + 
-                   "please visit https://github.com/CohenK/PassMan for a more detailed explanation guide on how \n" + 
-                   "to use this application or email the developer at kangcohen@gmail.com, thank you for using MPM.")
-        tk.Label(help, text=message, bg=self.primary_light, fg=self.secondary_dark).grid(row=0, column=0)
-        tk.Button(help, text="OK", font=['Calibri','12'], bg=self.thirtiary_light, fg='black', activebackground=self.thirtiary_color, activeforeground='black',command=lambda event: help.destroy()).grid(row=1, column=0)
+        message = ("If your question is not answered in the other help sections, please visit https://github.com/CohenK/MPM " +
+                   "for a more detailed guide on how to use this application, or email the developer at kangcohen@gmail.com.\n\n" +
+                   "Thank you for using MPM.")
+        Help_Window("Other", message)
 
     def run(self):
         self.root.mainloop()

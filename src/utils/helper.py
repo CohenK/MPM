@@ -2,14 +2,9 @@ from tkinter import *
 import sys
 from os import path, getcwd
 import string
-import pickle
-from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-from cryptography.hazmat.primitives.hashes import SHA256
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
-from cryptography.hazmat.primitives import padding
-import os
 import secrets
 import pyperclip
+from src.utils import storage
 from src.ui.custom_widget_classes import Error_Window
 
 def entry_QOF(input, executed_function, message):
@@ -25,10 +20,38 @@ def entry_QOF(input, executed_function, message):
     input.bind("<FocusOut>", unfocused_entry)
     input.bind("<FocusIn>", clear_entry)
     input.bind("<Return>", entry_enter)
+
+def add_placeholder(entry, message):
+    '''Shows message in an empty entry until it gets focus. Use get_entry_value and set_entry_value
+    so the placeholder is never mistaken for real input.'''
+    entry.placeholder = message
+    def clear_placeholder(event):
+        if entry.get() == message:
+            entry.delete(0, END)
+    def restore_placeholder(event):
+        if entry.get() == "":
+            entry.insert(0, message)
+    entry.bind("<FocusIn>", clear_placeholder, add='+')
+    entry.bind("<FocusOut>", restore_placeholder, add='+')
+    entry.insert(0, message)
+
+def get_entry_value(entry) -> str:
+    value = entry.get().strip()
+    if value == getattr(entry, 'placeholder', None):
+        return ''
+    return value
+
+def set_entry_value(entry, value=''):
+    '''Replaces the entry's text, putting the placeholder back when value is empty and the entry is not focused.'''
+    entry.delete(0, END)
+    if value != '':
+        entry.insert(0, value)
+    elif hasattr(entry, 'placeholder') and entry.focus_get() != entry:
+        entry.insert(0, entry.placeholder)
     
 def generate_password(lower, upper, numbers, special):
-    lower_chars = string.ascii_uppercase
-    upper_chars = string.ascii_lowercase
+    lower_chars = string.ascii_lowercase
+    upper_chars = string.ascii_uppercase
     number_chars = string.digits
     special_chars = string.punctuation
     password_chars = []
@@ -50,7 +73,17 @@ def generate_password(lower, upper, numbers, special):
     secrets.SystemRandom().shuffle(password_chars)
     return ''.join(password_chars)
 
+MAX_GENERATED_LENGTH = 128
+
 def generate_pass(numLower, numUpper, numNumber, numSpecial, newPass, screen_width, screen_height):
+    too_long_message = ("MPM does not support generating passwords longer than " + str(MAX_GENERATED_LENGTH) +
+                        " characters. Please enter smaller numbers.")
+    # check the size before converting, very long numbers would freeze the app while building the password
+    for entry in (numLower, numUpper, numNumber, numSpecial):
+        text = entry.get().strip()
+        if text.isdigit() and len(text) > len(str(MAX_GENERATED_LENGTH)):
+            Error_Window(too_long_message)
+            return
     lower = 0
     upper = 0
     num = 0
@@ -59,46 +92,49 @@ def generate_pass(numLower, numUpper, numNumber, numSpecial, newPass, screen_wid
         entry.delete(0,END)
         entry.insert(0,message)
 
-    if numLower.get() == 'lower':
+    if numLower.get() == '(lower)':
         pass
     else:
         if numLower.get().strip().isdigit():
             lower = int(numLower.get())
-            reset_entry(numLower,'lower')
+            reset_entry(numLower,'(lower)')
         else:
             Error_Window("One or more inputs are not positive integers.")
-            reset_entry(numLower,'lower')
+            reset_entry(numLower,'(lower)')
             return
-    if numUpper.get() == 'upper':
+    if numUpper.get() == '(upper)':
         pass
     else:
         if numUpper.get().strip().isdigit():
             upper = int(numUpper.get())
-            reset_entry(numUpper,'upper')
+            reset_entry(numUpper,'(upper)')
         else:
             Error_Window("One or more inputs are not positive integers.")
-            reset_entry(numUpper,'upper')
+            reset_entry(numUpper,'(upper)')
             return
-    if numNumber.get() == 'number':
+    if numNumber.get() == '(number)':
         pass
     else:
         if numNumber.get().strip().isdigit():
             num = int(numNumber.get())
-            reset_entry(numNumber,'number')
+            reset_entry(numNumber,'(number)')
         else:
             Error_Window("One or more inputs are not positive integers.")
-            reset_entry(numNumber,'number')
+            reset_entry(numNumber,'(number)')
             return
-    if numSpecial.get() == 'special':
+    if numSpecial.get() == '(special)':
         pass
     else:
         if numSpecial.get().strip().isdigit():
             special = int(numSpecial.get())
-            reset_entry(numSpecial,'special')
+            reset_entry(numSpecial,'(special)')
         else:
             Error_Window("One or more inputs are not positive integers.")
-            reset_entry(numSpecial,'special')
+            reset_entry(numSpecial,'(special)')
             return
+    if lower + upper + num + special > MAX_GENERATED_LENGTH:
+        Error_Window(too_long_message)
+        return
     generatedPassword = generate_password(lower, upper, num, special)
     newPass.delete(0, END)
     newPass.insert(0, generatedPassword)
@@ -119,21 +155,6 @@ def unfocus_entry(window, entry):
     
     window.bind("<Button-1>", clickOutside)
 
-# key = '4YWpaEueGQrKpchPX3tAkT9llZHaF38l1nk1UwU-_Ew='
-# fernetObject = Fernet(key)
-# def encrypt(filepath):
-#     with open(filepath, 'rb') as originalFile:
-#         original = originalFile.read()
-#     encryptedFile = fernetObject.encrypt(original)
-#     with open(filepath, 'wb') as eFile:
-#         eFile.write(encryptedFile)
-# def decrypt(filepath):
-#     with open(filepath, 'rb') as eFile:
-#         encrypted = eFile.read()
-#     decrypted = fernetObject.decrypt(encrypted)
-#     with open(filepath, 'wb') as dFile:
-#         dFile.write(decrypted)
-
 def resource_path(file_name):
     if getattr(sys, 'frozen', False):
         application_path = path.dirname(sys.executable)
@@ -147,65 +168,40 @@ def resource_path(file_name):
     full_path = path.join(application_path, file_name)
     return full_path
 
-def generate_key(password: str, salt: bytes) -> bytes:
-    kdf = PBKDF2HMAC(
-        algorithm=SHA256(),
-        length=32,
-        salt=salt,
-        iterations=100000,
-    )
-    return kdf.derive(password.encode())
+def app_directory() -> str:
+    '''The folder the app runs from: the folder holding MPM.exe, or the project folder holding MPM.py.'''
+    if getattr(sys, 'frozen', False):
+        return path.dirname(sys.executable)
+    return path.dirname(path.dirname(path.dirname(path.realpath(__file__))))
 
-def write_encrypt_file(file_path: str, data, password: str):
-    
-    with open(file_path, 'wb') as f:
-        pickle.dump(data, f)
+def profiles_directory() -> str:
+    '''Profiles are saved in a profiles folder inside the app's own folder.'''
+    return path.join(app_directory(), "profiles")
 
-    with open(file_path, 'rb') as f:
-        data = f.read()
+def valid_username(user: str) -> bool:
+    '''Profile names become file names, so only allow characters that cannot leave the profiles folder.'''
+    forbidden = set('<>:"/\\|?*')
+    return (0 < len(user) <= 64 and not user.startswith(".") and not user.endswith((".", " "))
+            and not any(c in forbidden or ord(c) < 32 for c in user))
 
-    salt = os.urandom(16)
-    key = generate_key(password, salt)
-    iv = os.urandom(16)
+def profile_path(user: str) -> str:
+    if not valid_username(user):
+        raise ValueError("Invalid profile name.")
+    return path.join(profiles_directory(), user + ".enc")
 
-    cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
-    encryptor = cipher.encryptor()
-
-    padder = padding.PKCS7(algorithms.AES.block_size).padder()
-    padded_data = padder.update(data) + padder.finalize()
-
-    encrypted_data = encryptor.update(padded_data) + encryptor.finalize()
-
-    with open(file_path, 'wb') as f:
-        f.write(salt + iv + encrypted_data)
+def write_encrypt_file(file_path: str, profile, password: str) -> bool:
+    try:
+        storage.save_profile_file(file_path, profile, password)
+        return True
+    except OSError:
+        Error_Window("Unable to save the profile, please check that the profiles folder is writable.")
+        return False
 
 def read_decrypt_file(file_path: str, password: str):
-    message = ""
     try:
-        with open(file_path, 'rb') as f:
-            data = f.read()
-
-        salt, iv, encrypted_data = data[:16], data[16:32], data[32:]
-        key = generate_key(password, salt)
-
-        cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
-        decryptor = cipher.decryptor()
-
-        decrypted_padded_data = decryptor.update(encrypted_data) + decryptor.finalize()
-
-        unpadder = padding.PKCS7(algorithms.AES.block_size).unpadder()
-        deserialized_data = []
-
-        decrypted_data = unpadder.update(decrypted_padded_data) + unpadder.finalize()
-        deserialized_data = pickle.loads(decrypted_data)
-        
-        return deserialized_data
-
-    except ValueError as e:
-        message = "ValueError. Error"
-    except (pickle.UnpicklingError, EOFError) as e:
-        message = "Deserialization failed. Error"
-    except Exception as e:
-        message = "Unknown error. Error"
-    
-    Error_Window(message)
+        return storage.load_profile_file(file_path, password)
+    except storage.Profile_Decrypt_Error as e:
+        Error_Window(str(e))
+    except OSError:
+        Error_Window("Unable to read the profile file.")
+    return None

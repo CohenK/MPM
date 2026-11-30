@@ -2,7 +2,7 @@ from src.utils import helper
 import tkinter as tk
 from os.path import exists
 from src.classes import Profile
-from src.ui.custom_widget_classes import Error_Window
+from src.ui.custom_widget_classes import Error_Window, Message_Window
 
 class Logic():
     def __init__(self, root, main_login_frame, call_display, login_user, login_pass, login_button, show_login_password,
@@ -34,14 +34,20 @@ class Logic():
             Error_Window(message)
             return
         else:
-            filepath = helper.resource_path(str("../profiles/" + user + ".enc"))
+            if not helper.valid_username(user):
+                Error_Window("This user does not exist.")
+                return
+            filepath = helper.profile_path(user)
             
             if not exists(filepath):
-                message = "This user does not exists."
+                message = "This user does not exist."
                 Error_Window(message)
                 return
 
             user_profile = helper.read_decrypt_file(filepath, password)
+            # stay on the login screen when the password is wrong or the file could not be read
+            if not user_profile:
+                return
             self.main_login_frame.destroy()
             self.call_display(user_profile)
 
@@ -58,15 +64,17 @@ class Logic():
             Error_Window(message)
             return
         else:
-            filepath = helper.resource_path(str("../profiles/" + user + ".enc"))
+            if not helper.valid_username(user):
+                Error_Window("Usernames cannot contain any of < > : \" / \\ | ? *, start with '.', or end with '.' or a space.")
+                return
+            filepath = helper.profile_path(user)
             if exists(filepath):
                 message = "This user already exists."
                 Error_Window(message)
                 return
 
-            profiles = dict()
-            profiles[user] = Profile(user, password)
-            helper.write_encrypt_file(filepath, profiles[user], password)
+            if helper.write_encrypt_file(filepath, Profile(user, password), password):
+                Message_Window("Account \"" + user + "\" was created. You can now log in under Existing User.", title="MPM Account Created")
 
     def show_password(self,button, entry):
         if entry.get() == "(Password)":
