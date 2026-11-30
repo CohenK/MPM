@@ -70,6 +70,14 @@ class Logic:
         # a record needs a site, a password and at least one of an email or a username
         return site == '' or password == '' or (email == '' and username == '')
 
+    def record_error(self, site, email, username, password):
+        '''Returns the message to show when a record cannot be saved, or None when it is valid.'''
+        if email == '' and username == '':
+            return "Please fill in the email, the username, or both."
+        if site == '' or password == '':
+            return "Please fill in the website and the password."
+        return None
+
     def refresh_autofill(self):
         # get all emails and usernames again and refresh the comboboxes' lists for autofill
         self.current_email.set_list(self.profile.get_emails())
@@ -81,14 +89,16 @@ class Logic:
     
     def add_record(self):
             site, email, user, password = self.get_current_fields()
+            # keep what was typed when something is missing so the user can fix it
+            error = self.record_error(site, email, user, password)
+            if error:
+                Error_Window(error)
+                return 
             self.current_site.delete(0, tk.END)
             self.current_email.delete(0, tk.END)
             self.current_user.delete(0, tk.END)
             self.current_pass.delete(0, tk.END)
 
-            if self.missing_fields(site, email, user, password):
-                Error_Window("A record needs a site, a password, and an email or a username.")
-                return 
             if self.profile.add_record(site, email, user, password):
                 self.display_current_records()
                 self.prev = None
@@ -126,11 +136,10 @@ class Logic:
         prev_site, prev_email, prev_username, prev_password = self.prev
         site, email, username, password = self.get_current_fields()
 
-        if self.missing_fields(site, email, username, password):
-            self.clear_current_selected()
-            self.set_current_fields(prev_site, prev_email, prev_username, prev_password)
-            self.prev = (prev_site, prev_email, prev_username, prev_password)
-            Error_Window("A record needs a site, a password, and an email or a username.")
+        # keep what was typed and the selected record when something is missing so the user can fix it
+        error = self.record_error(site, email, username, password)
+        if error:
+            Error_Window(error)
             return
         self.clear_current_selected()
 
